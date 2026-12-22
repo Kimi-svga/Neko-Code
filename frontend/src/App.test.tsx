@@ -101,6 +101,7 @@ function mockApi(authenticated = true) {
 
 beforeEach(() => {
   mockApi()
+  localStorage.clear()
   document.documentElement.dataset.theme = 'mocha'
 })
 
@@ -143,7 +144,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('toggles sounds and changes the theme', async () => {
+  it('toggles sounds and changes themes', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -156,8 +157,13 @@ describe('App', () => {
     await user.click(sounds)
     expect(sounds).toHaveAttribute('aria-checked', 'true')
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Тема' }), 'Catppuccin Latte')
+    const themeSelect = screen.getByRole('combobox', { name: 'Тема' })
+    await user.selectOptions(themeSelect, 'latte')
     expect(document.documentElement).toHaveAttribute('data-theme', 'latte')
+
+    await user.selectOptions(themeSelect, 'tokyo-night')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'tokyo-night')
+    expect(localStorage.getItem('neko-theme')).toBe('tokyo-night')
   })
 
   it('hides a dashboard card', async () => {

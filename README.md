@@ -42,7 +42,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 💻 **Code Editor** | Monaco Editor with syntax highlighting and language switching (JS, PY, TS, HTML, CSS). |
 | 🌿 **Git Operations** | Commit history, commit creation, push/pull (demo + real GitHub API in progress). |
 | 🐙 **GitHub Integration** | GitHub OAuth (in development), repositories, PRs, issues. |
-| 🎨 **Catppuccin** | Mocha (dark) and Latte (light) — a classic with cat character. |
+| 🎨 **Themes** | Catppuccin, Tokyo Night, Nord, Gruvbox, One Dark, Dracula and Monokai. |
 | 🧊 **Liquid Glass** | Floating layers only: tab bar and bottom sheets. Content stays opaque with borders. |
 | 🐱 **Cat Mascot** | Empty states and success toasts. Otherwise — a clean interface. |
 
@@ -55,10 +55,10 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | Layer | Technology |
 |---|---|
 | **Frontend** | React + Vite + TypeScript |
-| **Styling** | CSS variables, Catppuccin Mocha/Latte |
+| **Styling** | CSS variables, 8 developer themes |
 | **Editor** | Monaco Editor |
 | **Icons** | Lucide (Iconify CDN) |
-| **Fonts** | Geist + Geist Mono |
+| **Fonts** | Inter + JetBrains Mono |
 | **Backend** | Python + FastAPI |
 | **Auth** | GitHub OAuth 2.0 |
 | **Hosting** | Render (Docker, Free Plan) |
@@ -165,8 +165,8 @@ Token Color Purpose
 ```
 Typography
 ```
-· UI: Geist
-· Code: Geist Mono
+· UI: Inter
+· Code: JetBrains Mono
 · Sizes: 11px (labels), 13px (body), 16px (titles), 22px (numbers)
 
 Geometry

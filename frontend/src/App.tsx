@@ -42,8 +42,19 @@ const quickActions = [
   { label: 'Branch', icon: GitBranch },
 ] as const
 
+const themes = [
+  { id: 'mocha', label: 'Catppuccin Mocha' },
+  { id: 'latte', label: 'Catppuccin Latte' },
+  { id: 'tokyo-night', label: 'Tokyo Night' },
+  { id: 'nord', label: 'Nord' },
+  { id: 'gruvbox', label: 'Gruvbox' },
+  { id: 'one-dark', label: 'One Dark' },
+  { id: 'dracula', label: 'Dracula' },
+  { id: 'monokai', label: 'Monokai' },
+] as const
+
 type TabId = (typeof tabs)[number]['id']
-type Theme = 'mocha' | 'latte'
+type Theme = (typeof themes)[number]['id']
 type GitHubData = ReturnType<typeof useGitHubData>
 
 type CardProps = {
@@ -434,14 +445,15 @@ function Profile({
           </span>
           <span className="select-wrap">
             <select
-              value={theme === 'mocha' ? 'Catppuccin Mocha' : 'Catppuccin Latte'}
-              onChange={(event) =>
-                onThemeChange(event.target.value === 'Catppuccin Latte' ? 'latte' : 'mocha')
-              }
+              value={theme}
+              onChange={(event) => onThemeChange(event.target.value as Theme)}
               aria-label="Тема"
             >
-              <option>Catppuccin Mocha</option>
-              <option>Catppuccin Latte</option>
+              {themes.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
             <ChevronDown size={16} />
           </span>
@@ -518,11 +530,15 @@ function Profile({
 
 function App() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard')
-  const [theme, setTheme] = useState<Theme>('mocha')
+  const [theme, setTheme] = useState<Theme>(() => {
+    const savedTheme = themes.find((item) => item.id === localStorage.getItem('neko-theme'))
+    return savedTheme?.id ?? 'mocha'
+  })
   const data = useGitHubData()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    localStorage.setItem('neko-theme', theme)
   }, [theme])
 
   return (

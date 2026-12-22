@@ -1,9 +1,11 @@
 :root {
-  font-family: 'Geist', system-ui, sans-serif;
-  color: #cdd6f4;
-  background: #1e1e2e;
+  font-family: 'Inter', system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+  --font-mono: 'JetBrains Mono', monospace;
   --bg: #1e1e2e;
   --surface-1: #181825;
   --surface-2: #313244;
@@ -15,8 +17,7 @@
 }
 
 :root[data-theme='latte'] {
-  color: #4c4f69;
-  background: #eff1f5;
+  color-scheme: light;
   --bg: #eff1f5;
   --surface-1: #e6e9ef;
   --surface-2: #ccd0da;
@@ -25,6 +26,72 @@
   --text: #4c4f69;
   --muted: #6c6f85;
   --success: #40a02b;
+}
+
+:root[data-theme='tokyo-night'] {
+  --bg: #1a1b26;
+  --surface-1: #16161e;
+  --surface-2: #24283a;
+  --surface-3: #2f3549;
+  --accent: #bb9af7;
+  --text: #c0caf5;
+  --muted: #7982a9;
+  --success: #9ece6a;
+}
+
+:root[data-theme='nord'] {
+  --bg: #2e3440;
+  --surface-1: #272c34;
+  --surface-2: #3b4252;
+  --surface-3: #434c5e;
+  --accent: #88c0d0;
+  --text: #eceff4;
+  --muted: #d8dee9;
+  --success: #a3be8c;
+}
+
+:root[data-theme='gruvbox'] {
+  --bg: #282828;
+  --surface-1: #1d2021;
+  --surface-2: #3c3836;
+  --surface-3: #504945;
+  --accent: #fabd2f;
+  --text: #ebdbb2;
+  --muted: #a89984;
+  --success: #b8bb26;
+}
+
+:root[data-theme='one-dark'] {
+  --bg: #282c34;
+  --surface-1: #21252b;
+  --surface-2: #2c313a;
+  --surface-3: #3e4451;
+  --accent: #c678dd;
+  --text: #abb2bf;
+  --muted: #7f848e;
+  --success: #98c379;
+}
+
+:root[data-theme='dracula'] {
+  --bg: #282a36;
+  --surface-1: #21222c;
+  --surface-2: #383a47;
+  --surface-3: #44475a;
+  --accent: #bd93f9;
+  --text: #f8f8f2;
+  --muted: #6272a4;
+  --success: #50fa7b;
+}
+
+:root[data-theme='monokai'] {
+  --bg: #272822;
+  --surface-1: #1e1f1a;
+  --surface-2: #3e3d32;
+  --surface-3: #49483e;
+  --accent: #ae81ff;
+  --text: #f8f8f2;
+  --muted: #75715e;
+  --success: #a6e22e;
 }
 
 * {
@@ -36,6 +103,15 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background: var(--bg);
+}
+
+code,
+kbd,
+.hash,
+.commit-message,
+.command input {
+  font-family: var(--font-mono);
+  font-feature-settings: 'liga' 1, 'calt' 1;
 }
 
 button,
