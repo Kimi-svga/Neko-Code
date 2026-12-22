@@ -128,6 +128,17 @@ export function useGitHubData() {
     clearData()
   }, [clearData])
 
+  const handleUnauthorized = useCallback(() => {
+    void apiFetch<{ ok: boolean }>('/auth/logout', { method: 'POST' }).catch(() => undefined)
+    setAuth({ authenticated: false })
+    clearData()
+  }, [clearData])
+
+  useEffect(() => {
+    window.addEventListener('neko:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('neko:unauthorized', handleUnauthorized)
+  }, [handleUnauthorized])
+
   return {
     auth,
     githubUser,
