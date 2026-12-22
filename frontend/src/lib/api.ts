@@ -63,6 +63,14 @@ export type GitHubIssue = {
   pull_request?: unknown
 }
 
+export type GitHubBranch = {
+  name: string
+  commit: {
+    sha: string
+  }
+  protected: boolean
+}
+
 export type RepoFile = {
   path: string
   type: string
