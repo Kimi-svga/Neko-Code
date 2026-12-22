@@ -59,7 +59,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | **Editor** | Monaco Editor |
 | **Icons** | Lucide (Iconify CDN) |
 | **Fonts** | Geist + Geist Mono |
-| **Backend** | Node.js + Express |
+| **Backend** | Python + FastAPI |
 | **Auth** | GitHub OAuth 2.0 |
 | **Hosting** | Render (Docker, Free Plan) |
 | **Database** | Supabase PostgreSQL (Free) |
@@ -83,25 +83,42 @@ Local development
 
 ```bash
 # Clone
-git clone https://github.com/your-nick/neko-code.git
-cd neko-code
+git clone https://github.com/Kimi-svga/Neko-Code.git
+cd Neko-Code
 
 # Frontend
 cd frontend
 npm install
 npm run dev
+```
 
-# Backend (in another terminal)
-cd backend
-npm install
-npm run dev
+```bash
+# Backend (in another terminal, from repository root)
+python -m pip install -r backend/requirements-dev.txt
+PYTHONPATH=backend uvicorn app.main:app --reload --port 8000
+```
+
+GitHub OAuth requires `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+Tests
+
+Frontend tests require Node.js 22.22.2+.
+
+```bash
+# Frontend
+cd frontend
+npm test
+
+# Backend (from repository root)
+cd ..
+PYTHONPATH=backend pytest backend/tests
 ```
 
 Docker
 
 ```bash
 docker build -t neko-code .
-docker run -p 10000:10000 neko-code
+docker run -p 10000:8000 neko-code
 ```
 
 ---
@@ -110,20 +127,20 @@ docker run -p 10000:10000 neko-code
 
 ```
 neko-code/
-├── frontend/               # React + Vite
-│   ├── src/
-│   │   ├── components/     # Bento, Tabbar, Sheet, CommandPalette
-│   │   ├── pages/          # Dashboard, Editor, Commits, Profile
-│   │   ├── styles/         # Catppuccin tokens, glass, layout
-│   │   └── lib/            # GitHub API, commands, gestures
-│   └── public/
-├── backend/                # Node.js + Express
-│   ├── routes/             # OAuth, GitHub proxy
-│   ├── services/           # GitHub API client
-│   └── server.js
+├── frontend/               # React + Vite + TypeScript
+│   └── src/
+│       ├── App.tsx         # Dashboard, Profile, navigation
+│       ├── main.tsx
+│       └── styles.css      # Catppuccin tokens and layout
+├── backend/                # Python + FastAPI
+│   ├── app/
+│   │   ├── routers/        # OAuth, GitHub proxy
+│   │   ├── services/       # GitHub API client
+│   │   ├── config.py
+│   │   └── main.py
+│   ├── tests/
+│   └── requirements.txt
 ├── Dockerfile
-├── PHILOSOPHY.md
-├── DESIGN.md
 ├── LICENSE
 └── README.md
 ```
