@@ -94,11 +94,13 @@ npm run dev
 
 ```bash
 # Backend (in another terminal, from repository root)
+cp .env.example .env
+# Fill SECRET_KEY, GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env
 python -m pip install -r backend/requirements-dev.txt
 PYTHONPATH=backend uvicorn app.main:app --reload --port 8000
 ```
 
-GitHub OAuth requires `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+GitHub OAuth and sessions require `SECRET_KEY`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
 Tests
 
