@@ -7,90 +7,90 @@
   color-scheme: dark;
   --font-mono: 'JetBrains Mono', monospace;
   --bg: #1e1e2e;
-  --surface-1: #181825;
+  --surface-1: #252736;
   --surface-2: #313244;
   --surface-3: #45475a;
   --accent: #cba6f7;
-  --text: #cdd6f4;
-  --muted: #a6adc8;
+  --text: #dce2f7;
+  --muted: #b4bcd4;
   --success: #a6e3a1;
 }
 
 :root[data-theme='latte'] {
   color-scheme: light;
   --bg: #eff1f5;
-  --surface-1: #e6e9ef;
-  --surface-2: #ccd0da;
-  --surface-3: #bcc0cc;
+  --surface-1: #ffffff;
+  --surface-2: #d7dce5;
+  --surface-3: #aeb4c2;
   --accent: #8839ef;
-  --text: #4c4f69;
-  --muted: #6c6f85;
+  --text: #3b3f5c;
+  --muted: #5c6078;
   --success: #40a02b;
 }
 
 :root[data-theme='tokyo-night'] {
   --bg: #1a1b26;
-  --surface-1: #16161e;
-  --surface-2: #24283a;
-  --surface-3: #2f3549;
+  --surface-1: #24283a;
+  --surface-2: #2f3549;
+  --surface-3: #3b435a;
   --accent: #bb9af7;
-  --text: #c0caf5;
-  --muted: #7982a9;
+  --text: #d0d7f7;
+  --muted: #9aa5ce;
   --success: #9ece6a;
 }
 
 :root[data-theme='nord'] {
   --bg: #2e3440;
-  --surface-1: #272c34;
-  --surface-2: #3b4252;
-  --surface-3: #434c5e;
+  --surface-1: #3b4252;
+  --surface-2: #434c5e;
+  --surface-3: #4c5666;
   --accent: #88c0d0;
-  --text: #eceff4;
-  --muted: #d8dee9;
+  --text: #f2f4f8;
+  --muted: #b8c0cc;
   --success: #a3be8c;
 }
 
 :root[data-theme='gruvbox'] {
   --bg: #282828;
-  --surface-1: #1d2021;
-  --surface-2: #3c3836;
-  --surface-3: #504945;
+  --surface-1: #3c3836;
+  --surface-2: #504945;
+  --surface-3: #665c55;
   --accent: #fabd2f;
-  --text: #ebdbb2;
-  --muted: #a89984;
+  --text: #f2e5c0;
+  --muted: #c0b39a;
   --success: #b8bb26;
 }
 
 :root[data-theme='one-dark'] {
   --bg: #282c34;
-  --surface-1: #21252b;
-  --surface-2: #2c313a;
-  --surface-3: #3e4451;
+  --surface-1: #2c313a;
+  --surface-2: #3e4451;
+  --surface-3: #4b5563;
   --accent: #c678dd;
-  --text: #abb2bf;
-  --muted: #7f848e;
+  --text: #d7dae0;
+  --muted: #9aa0aa;
   --success: #98c379;
 }
 
 :root[data-theme='dracula'] {
   --bg: #282a36;
-  --surface-1: #21222c;
-  --surface-2: #383a47;
-  --surface-3: #44475a;
+  --surface-1: #383a47;
+  --surface-2: #44475a;
+  --surface-3: #52556a;
   --accent: #bd93f9;
   --text: #f8f8f2;
-  --muted: #6272a4;
+  --muted: #a0a8d0;
   --success: #50fa7b;
 }
 
 :root[data-theme='monokai'] {
   --bg: #272822;
-  --surface-1: #1e1f1a;
-  --surface-2: #3e3d32;
-  --surface-3: #49483e;
+  --surface-1: #3e3d32;
+  --surface-2: #49483e;
+  --surface-3: #5a584a;
   --accent: #ae81ff;
   --text: #f8f8f2;
-  --muted: #75715e;
+  --muted: #b0a896;
   --success: #a6e22e;
 }
 
@@ -183,7 +183,7 @@ select {
   color: var(--text);
   cursor: pointer;
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
   border-radius: 12px;
 }
 
@@ -259,7 +259,7 @@ a:focus-visible {
   min-width: 0;
   padding: 16px;
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
   border-radius: 16px;
 }
 
@@ -291,7 +291,8 @@ a:focus-visible {
 
 .card h2 {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .meta,
@@ -324,7 +325,7 @@ a:focus-visible {
 
 .metric {
   margin: 0;
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
 }
 
@@ -384,7 +385,8 @@ a:focus-visible {
 
 .page-header h1 {
   margin: 4px 0 0;
-  font-size: 20px;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .profile-identity {
@@ -409,7 +411,8 @@ a:focus-visible {
 
 .profile-identity h2 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .profile-bio {
@@ -450,7 +453,8 @@ a:focus-visible {
 
 .section-title {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .repo-list {
@@ -513,7 +517,7 @@ a:focus-visible {
   justify-content: center;
   min-height: 88px;
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
   border-radius: 16px;
 }
 
@@ -706,7 +710,7 @@ a:focus-visible {
   padding: 10px 14px;
   color: var(--muted);
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
   border-radius: 14px;
 }
 
@@ -864,7 +868,7 @@ a:focus-visible {
 .files-browser-list .file-item {
   padding: 12px;
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
 }
 
 .editor-panel.editor-panel-full {
@@ -926,10 +930,11 @@ a:focus-visible {
 
 .glass {
   background: var(--surface-1);
-  background: color-mix(in srgb, var(--surface-1) 72%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid color-mix(in srgb, var(--surface-3) 65%, transparent);
+  background: color-mix(in srgb, var(--surface-1) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--surface-3) 80%, transparent);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
 }
 
 .editor-bottom {
@@ -1184,7 +1189,7 @@ a:focus-visible {
   overflow: auto;
   padding: 8px;
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--surface-3);
   border-radius: 10px;
   font-family: var(--font-mono);
   font-size: 12px;

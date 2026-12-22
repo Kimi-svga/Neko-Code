@@ -44,9 +44,15 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 ## Geometry and liquid glass
 
 - Radii: 6px buttons, 10px inner controls, 16px Bento tiles and floating layers.
-- Content: opaque surfaces with 1px borders.
+- Content: opaque surfaces with stronger 1px borders for key containers.
 - Liquid glass: tab bar, editor bottom panel, command sheet, editor sheets (commit, PR, Quick Open, settings).
-- Glass: translucent surface, backdrop blur 18px, saturate 140%, subtle border.
+- Glass: 82% surface, backdrop blur 24px, saturate 160%, subtle border and shadow.
+
+## Visual hierarchy
+
+- Primary text uses brighter theme tokens; muted text stays readable.
+- Key containers use `surface-3` borders.
+- Headings and metrics use 700 weight and larger sizes.
 - Motion: ≤200ms, ease-out.
 
 ## Mobile UX
