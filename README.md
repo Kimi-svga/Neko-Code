@@ -162,7 +162,7 @@ Geometry
 
 ☑ Demo version (Bento + Monaco + Catppuccin)
 ☑ Philosophy and design system
-☐ React + Vite scaffold
+☑ React + Vite scaffold
 ☐ GitHub OAuth (backend proxy)
 ☐ Real repositories and commits
 ☐ File editing and branch switching
