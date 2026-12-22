@@ -1,6 +1,6 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
-import { ArrowLeft, Folder, FolderOpen, GitBranch, RefreshCw, SlidersHorizontal, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Command as CommandIcon, Folder, FolderOpen, GitBranch, RefreshCw, SlidersHorizontal, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import '../lib/monaco'
 import {
@@ -14,6 +14,7 @@ import {
   type Repository,
 } from '../lib/api'
 import { encodePath, getFileIcon, getLanguageFromPath, languageOptions } from '../lib/editor'
+import { countMatches, replaceAllOccurrences, replaceFirstOccurrence } from '../lib/find'
 import {
   clearEditorDraft,
   editorDraftKey,
@@ -27,7 +28,9 @@ import {
 } from '../lib/editorSettings'
 import { CommitSheet } from './CommitSheet'
 import { CreatePrSheet, type CreatePrPayload } from './CreatePrSheet'
+import { EditorPalette } from './EditorPalette'
 import { EditorSettingsSheet } from './EditorSettings'
+import { FindReplaceSheet } from './FindReplaceSheet'
 import { QuickOpen } from './QuickOpen'
 import { QuickTools } from './QuickTools'
 import { ErrorCard, LoginPanel, StatusCard } from './States'
@@ -83,6 +86,11 @@ export default function EditorPage({
   const [commitOpen, setCommitOpen] = useState(false)
   const [createPrOpen, setCreatePrOpen] = useState(false)
   const [quickOpen, setQuickOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [findOpen, setFindOpen] = useState(false)
+  const [findQuery, setFindQuery] = useState('')
+  const [replacement, setReplacement] = useState('')
+  const [findIndex, setFindIndex] = useState(0)
   const [creatingPr, setCreatingPr] = useState(false)
   const [editorMode, setEditorMode] = useState<'view' | 'edit'>('view')
   const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 })
@@ -95,6 +103,8 @@ export default function EditorPage({
       : selectedRepo?.default_branch ?? ''
 
   const activeFile = openFiles.find((file) => file.path === activeFilePath) ?? null
+  const findMatchCount = useMemo(() => countMatches(fileContent, findQuery), [fileContent, findQuery])
+  const currentFindIndex = findMatchCount === 0 ? 0 : Math.min(findIndex, findMatchCount - 1)
 
   const openFile = useCallback(
     async (repo: Repository, file: RepoFile, branch: string) => {
@@ -192,7 +202,8 @@ export default function EditorPage({
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'p') {
         event.preventDefault()
-        setQuickOpen(true)
+        if (event.shiftKey) setPaletteOpen(true)
+        else setQuickOpen(true)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -321,6 +332,16 @@ export default function EditorPage({
   }
 
   const runEditorAction = (action: QuickToolAction) => {
+    if (action === 'find') {
+      setFindOpen(true)
+      return
+    }
+    if (action === 'replace') {
+      setEditorMode('edit')
+      setFindOpen(true)
+      return
+    }
+
     const editor = editorRef.current
     if (!editor) return
     editor.focus()
@@ -334,14 +355,102 @@ export default function EditorPage({
       return
     }
 
-    const actionId =
-      action === 'format'
-        ? 'editor.action.formatDocument'
-        : action === 'find'
-          ? 'editor.action.startFind'
-          : 'editor.action.gotoLine'
+    const actionId = action === 'format' ? 'editor.action.formatDocument' : 'editor.action.gotoLine'
     const editorAction = editor.getAction(actionId)
     if (editorAction) void editorAction.run()
+  }
+
+  const updateFindQuery = (value: string) => {
+    setFindQuery(value)
+    setFindIndex(0)
+  }
+
+  const moveFind = (direction: 1 | -1) => {
+    if (findMatchCount === 0) return
+    const next = (currentFindIndex + direction + findMatchCount) % findMatchCount
+    setFindIndex(next)
+
+    const editor = editorRef.current
+    const matches = editor?.getModel()?.findMatches(findQuery, false, false, true, null, false) ?? []
+    if (matches.length > 0) {
+      const match = matches[next % matches.length]
+      editor?.setSelection(match.range)
+      editor?.revealRangeInCenter(match.range)
+    }
+  }
+
+  const applyReplacementFallback = (next: string) => {
+    setFileContent(next)
+    setDirty(true)
+    setSavedMessage(null)
+    setFindIndex(0)
+    if (selectedRepo && activeFile) {
+      saveEditorDraft(editorDraftKey(selectedRepo.full_name, selectedBranch, activeFile.path), next)
+    }
+  }
+
+  const replaceCurrent = () => {
+    if (editorMode === 'view' || !findQuery || findMatchCount === 0) return
+    const editor = editorRef.current
+    const matches = editor?.getModel()?.findMatches(findQuery, false, false, true, null, false) ?? []
+
+    if (editor && matches.length > 0) {
+      const match = matches[currentFindIndex % matches.length]
+      editor.executeEdits('find-replace', [{ range: match.range, text: replacement, forceMoveMarkers: true }])
+      setFindIndex(0)
+      return
+    }
+
+    applyReplacementFallback(replaceFirstOccurrence(fileContent, findQuery, replacement))
+  }
+
+  const replaceAll = () => {
+    if (editorMode === 'view' || !findQuery || findMatchCount === 0) return
+    const editor = editorRef.current
+    const matches = editor?.getModel()?.findMatches(findQuery, false, false, true, null, false) ?? []
+
+    if (editor && matches.length > 0) {
+      editor.executeEdits(
+        'find-replace',
+        matches.map((match) => ({ range: match.range, text: replacement, forceMoveMarkers: true })),
+      )
+      setFindIndex(0)
+      return
+    }
+
+    applyReplacementFallback(replaceAllOccurrences(fileContent, findQuery, replacement))
+  }
+
+  const runPaletteCommand = (command: string) => {
+    setPaletteOpen(false)
+
+    switch (command) {
+      case 'find':
+        setFindOpen(true)
+        break
+      case 'replace':
+        setEditorMode('edit')
+        setFindOpen(true)
+        break
+      case 'goto-line':
+      case 'format':
+      case 'undo':
+      case 'redo':
+        runEditorAction(command)
+        break
+      case 'toggle-mode':
+        setEditorMode((current) => (current === 'view' ? 'edit' : 'view'))
+        break
+      case 'commit':
+        if (dirty) setCommitOpen(true)
+        break
+      case 'create-pr':
+        if (selectedRepo && selectedBranch !== selectedRepo.default_branch) setCreatePrOpen(true)
+        break
+      case 'quick-open':
+        setQuickOpen(true)
+        break
+    }
   }
 
   if (loading && !auth) {
@@ -385,6 +494,16 @@ export default function EditorPage({
           <h1>Files</h1>
         )}
         <div className="editor-header-actions">
+          {activeFile && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Command Palette"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <CommandIcon size={20} />
+            </button>
+          )}
           {activeFile && (
             <button
               type="button"
@@ -660,6 +779,31 @@ export default function EditorPage({
           setQuickOpen(false)
           void openFile(selectedRepo, file, selectedBranch)
         }}
+      />
+      <FindReplaceSheet
+        open={findOpen}
+        query={findQuery}
+        replacement={replacement}
+        matchCount={findMatchCount}
+        currentMatch={currentFindIndex}
+        readOnly={editorMode === 'view'}
+        onQueryChange={updateFindQuery}
+        onReplacementChange={setReplacement}
+        onClose={() => setFindOpen(false)}
+        onFindPrevious={() => moveFind(-1)}
+        onFindNext={() => moveFind(1)}
+        onReplace={replaceCurrent}
+        onReplaceAll={replaceAll}
+      />
+      <EditorPalette
+        open={paletteOpen}
+        files={files}
+        onClose={() => setPaletteOpen(false)}
+        onSelectFile={(file) => {
+          setPaletteOpen(false)
+          void openFile(selectedRepo, file, selectedBranch)
+        }}
+        onSelectCommand={runPaletteCommand}
       />
     </div>
   )

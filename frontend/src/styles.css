@@ -1227,6 +1227,20 @@ a:focus-visible {
   overflow: auto;
 }
 
+.editor-palette-list {
+  max-height: 60vh;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+.palette-section {
+  margin: 8px 0 4px;
+}
+
+.find-actions {
+  flex-wrap: wrap;
+}
+
 @media (pointer: coarse) {
   .icon-button.small {
     width: 44px;

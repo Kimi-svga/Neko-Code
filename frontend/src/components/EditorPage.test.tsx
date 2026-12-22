@@ -221,4 +221,35 @@ describe('EditorPage customization', () => {
     )
     expect(await screen.findByText('PR #42 создан')).toBeInTheDocument()
   })
+
+  it('opens the command palette and find sheet', async () => {
+    const user = userEvent.setup()
+    renderEditorPage()
+
+    await openAppFile(user)
+    await user.click(screen.getByRole('button', { name: 'Command Palette' }))
+
+    const palette = screen.getByRole('dialog', { name: 'Command Palette' })
+    await user.click(within(palette).getByRole('button', { name: 'Find' }))
+
+    expect(screen.getByRole('dialog', { name: 'Find and replace' })).toBeInTheDocument()
+  })
+
+  it('replaces all matches through the find sheet', async () => {
+    const user = userEvent.setup()
+    renderEditorPage()
+
+    await openAppFile(user)
+    await user.click(screen.getByRole('button', { name: 'Command Palette' }))
+
+    const palette = screen.getByRole('dialog', { name: 'Command Palette' })
+    await user.click(within(palette).getByRole('button', { name: 'Replace' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Find and replace' })
+    await user.type(within(dialog).getByLabelText('Find text'), 'default')
+    await user.type(within(dialog).getByLabelText('Replacement text'), 'main')
+    await user.click(within(dialog).getByRole('button', { name: 'Replace all' }))
+
+    await waitFor(() => expect(screen.getByLabelText('Monaco editor')).toHaveValue('export main 1'))
+  })
 })
