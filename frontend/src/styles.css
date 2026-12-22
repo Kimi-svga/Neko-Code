@@ -1,16 +1,31 @@
-:root {
-  font-family: 'Golos Text', system-ui, sans-serif;
+:root,
+:root[data-theme='neko'] {
+  font-family: 'Inter', system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color: var(--text);
   background: var(--bg);
   color-scheme: dark;
   --font-mono: 'JetBrains Mono', monospace;
+  --bg: #0b0f14;
+  --surface-1: #131a22;
+  --surface-2: #1c2732;
+  --surface-3: #2d3d4a;
+  --accent: #8be9c0;
+  --on-accent: #07110d;
+  --text: #e6edf3;
+  --muted: #93a4b5;
+  --success: #7ee2a8;
+}
+
+:root[data-theme='mocha'] {
+  color-scheme: dark;
   --bg: #1e1e2e;
   --surface-1: #252736;
   --surface-2: #313244;
   --surface-3: #45475a;
   --accent: #cba6f7;
+  --on-accent: #1e1e2e;
   --text: #dce2f7;
   --muted: #b4bcd4;
   --success: #a6e3a1;
@@ -23,6 +38,7 @@
   --surface-2: #d7dce5;
   --surface-3: #aeb4c2;
   --accent: #8839ef;
+  --on-accent: #ffffff;
   --text: #3b3f5c;
   --muted: #5c6078;
   --success: #40a02b;
@@ -102,7 +118,11 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--text);
   background: var(--bg);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 code,
@@ -127,15 +147,15 @@ select {
 }
 
 .app {
-  width: min(100%, 720px);
+  width: min(100%, 960px);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 20px 16px 120px;
+  padding: 24px 16px 120px;
 }
 
 .screen {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .topbar,
@@ -158,15 +178,21 @@ select {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .brand svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
   color: var(--accent);
+  background: var(--surface-2);
+  border: 1px solid var(--surface-3);
+  border-radius: 9px;
 }
 
 .topbar-actions {
@@ -196,9 +222,15 @@ select {
   border-radius: 8px;
 }
 
-.icon-button:hover,
+.icon-button:hover {
+  color: var(--accent);
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
 .quick-action:hover {
   background: var(--surface-2);
+  border-color: var(--surface-3);
 }
 
 .icon-button:active,
@@ -225,6 +257,11 @@ a:focus-visible {
   background: var(--surface-1);
   border: 1px solid var(--surface-2);
   border-radius: 14px;
+}
+
+.command:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .command input {
@@ -257,10 +294,10 @@ a:focus-visible {
 
 .card {
   min-width: 0;
-  padding: 16px;
+  padding: 18px;
   background: var(--surface-1);
   border: 1px solid var(--surface-3);
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .card.wide {
@@ -279,8 +316,14 @@ a:focus-visible {
   gap: 8px;
   min-width: 0;
   color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.card-title svg {
+  flex-shrink: 0;
+  color: var(--accent);
 }
 
 .card-title span {
@@ -350,9 +393,10 @@ a:focus-visible {
   color: var(--text);
   cursor: pointer;
   background: var(--surface-2);
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   font-size: 12px;
+  transition: background 160ms ease-out, border-color 160ms ease-out;
 }
 
 .commit-list {
@@ -667,7 +711,7 @@ a:focus-visible {
 .tabbar {
   position: fixed;
   z-index: 20;
-  bottom: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
   left: 50%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -676,15 +720,18 @@ a:focus-visible {
   padding: 6px;
   transform: translateX(-50%);
   background: var(--surface-1);
-  border: 1px solid var(--surface-2);
-  border-radius: 16px;
+  border: 1px solid var(--surface-3);
+  border-radius: 18px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
 }
 
 .tab {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  min-height: 52px;
   padding: 8px;
   color: var(--muted);
   cursor: pointer;
@@ -692,6 +739,7 @@ a:focus-visible {
   border: 0;
   border-radius: 12px;
   font-size: 11px;
+  transition: color 160ms ease-out, background 160ms ease-out;
 }
 
 .tab:hover {
@@ -700,7 +748,7 @@ a:focus-visible {
 
 .tab.active {
   color: var(--accent);
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
 }
 
 .repo-picker {
@@ -735,8 +783,14 @@ a:focus-visible {
   gap: 12px;
 }
 
+.login-card {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--surface-3));
+}
+
 .login-card h2 {
   margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
 }
 
 .github-login-button {
@@ -744,17 +798,23 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: fit-content;
-  padding: 10px 12px;
-  color: var(--text);
+  width: 100%;
+  padding: 12px 16px;
+  color: var(--on-accent);
   text-decoration: none;
-  background: var(--surface-2);
-  border-radius: 10px;
-  font-size: 13px;
+  background: var(--accent);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 160ms ease-out, transform 160ms ease-out;
 }
 
 .github-login-button:hover {
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--accent) 86%, white);
+}
+
+.github-login-button:active {
+  transform: translateY(1px);
 }
 
 .github-login-button:focus-visible,
@@ -881,8 +941,12 @@ a:focus-visible {
 
 .editor-full-code {
   flex: 1;
-  height: calc(100vh - 320px);
-  min-height: 320px;
+  height: calc(100vh - 300px);
+  height: calc(100dvh - 300px);
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--surface-3);
+  border-radius: 12px;
 }
 
 .editor-bottom.inline {
@@ -1105,7 +1169,9 @@ a:focus-visible {
   align-items: flex-end;
   justify-content: center;
   padding: 16px;
-  background: rgb(0 0 0 / 35%);
+  background: rgb(0 0 0 / 52%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .command-sheet {
@@ -1224,8 +1290,9 @@ a:focus-visible {
 }
 
 .text-button.primary {
-  color: var(--bg);
+  color: var(--on-accent);
   background: var(--accent);
+  font-weight: 700;
 }
 
 .quick-open-list {
@@ -1295,6 +1362,19 @@ a:focus-visible {
 }
 
 @media (max-width: 479px) {
+  .app {
+    padding: 16px 12px 112px;
+  }
+
+  .screen {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
   .commit-row {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -1317,5 +1397,36 @@ a:focus-visible {
 @media (min-width: 720px) {
   .app {
     padding-top: 32px;
+  }
+}
+
+@media (min-width: 900px) {
+  .app {
+    width: min(100%, 1040px);
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .screen {
+    gap: 20px;
+  }
+
+  .bento {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

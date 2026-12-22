@@ -40,7 +40,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 💻 **Code Editor** | Files browser with full-screen view/edit mode, stable tabs, Find/Replace, Command Palette, Quick Open, QuickTools, local draft recovery, editor settings, commit diff preview, create PR, many programming languages, file icons, and GitHub API saves. |
 | 🌿 **Git Operations** | Commit history, file update commits with custom messages, and pull request creation. |
 | 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
-| 🎨 **Themes** | Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
+| 🎨 **Themes** | Neko Midnight, Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
 | 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor sheets. Content stays opaque with stronger borders. |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
@@ -51,10 +51,10 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | Layer | Technology |
 |---|---|
 | **Frontend** | React + Vite + TypeScript |
-| **Styling** | CSS variables, 8 developer themes, liquid glass |
+| **Styling** | CSS variables, 9 developer themes, liquid glass |
 | **Editor** | Monaco Editor |
 | **Icons** | Lucide + GitHub mark |
-| **Fonts** | Golos Text + JetBrains Mono |
+| **Fonts** | Inter + JetBrains Mono |
 | **Backend** | Python + FastAPI |
 | **Auth** | GitHub OAuth 2.0 |
 | **Hosting** | Render (Docker) |
@@ -139,27 +139,28 @@ neko-code/
 
 🎨 Design System
 
-Default palette (Catppuccin Mocha)
+Default palette (Neko Midnight)
 ```
 Token Color Purpose
---bg #1e1e2e App background
---surface-1 #181825 Cards, panels
---surface-2 #313244 Nested elements
---surface-3 #45475a Active states
---accent #cba6f7 Single accent (Mauve)
---success #a6e3a1 Status dots
+--bg #0b0f14 App background
+--surface-1 #131a22 Cards, panels
+--surface-2 #1c2732 Nested elements
+--surface-3 #2d3d4a Borders and active states
+--accent #8be9c0 Mint accent
+--success #7ee2a8 Status dots
 ```
 
 Typography
 ```
-· UI: Golos Text
-· Code: JetBrains Mono
-· Sizes: 11px (labels), 13px (body), 16px (titles), 22px (numbers)
+· UI: Inter
+· Code and brand: JetBrains Mono
+· Sizes: 11px (labels), 14px (body), 18–24px (titles), 32px (metrics)
 ```
 
 Geometry
 
-· Radii: 6px (buttons), 10px (inner), 16px (Bento tiles and floating layers)
+· Radii: 6px (small buttons), 10–12px (inner), 18px (Bento tiles and floating layers)
+· Layout: fluid mobile column, two-column Bento from 480px, up to 1040px on desktop
 · Depth: 1px borders + surface contrast for content
 · Liquid glass: tab bar, editor bottom panel, command sheet, editor sheets (commit, PR, Quick Open, settings)
 · Motion: ≤200ms, ease-out
@@ -170,7 +171,7 @@ See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
 
 🗺️ Roadmap
 
-☑ Demo version (Bento + Monaco + Catppuccin)
+☑ Demo version (Bento + Monaco + Neko Midnight)
 ☑ Philosophy and design system
 ☑ React + Vite scaffold
 ☑ GitHub OAuth (backend proxy)
