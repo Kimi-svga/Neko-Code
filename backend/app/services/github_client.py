@@ -1,4 +1,7 @@
+import base64
 from typing import Any
+from urllib.parse import quote
+
 import httpx
 
 GITHUB_API = "https://api.github.com"
@@ -41,5 +44,56 @@ class GitHubClient:
 
     async def get_issues(self, owner: str, repo: str) -> list[dict[str, Any]]:
         r = await self._client.get(f"/repos/{owner}/{repo}/issues", params={"state": "open"})
+        r.raise_for_status()
+        return r.json()
+
+    async def get_repo_tree(self, owner: str, repo: str, branch: str) -> list[dict[str, Any]]:
+        r = await self._client.get(
+            f"/repos/{owner}/{repo}/git/trees/{quote(branch, safe='')}",
+            params={"recursive": "1"},
+        )
+        r.raise_for_status()
+        data = r.json()
+        if data.get("truncated"):
+            raise ValueError("Repository tree is too large")
+        return [entry for entry in data.get("tree", []) if entry.get("type") == "blob"]
+
+    async def get_file_content(self, owner: str, repo: str, path: str, ref: str) -> dict[str, Any]:
+        r = await self._client.get(
+            f"/repos/{owner}/{repo}/contents/{quote(path, safe='/')}",
+            params={"ref": ref},
+        )
+        r.raise_for_status()
+        data = r.json()
+        if data.get("type") != "file":
+            raise ValueError("Path is not a file")
+        content = base64.b64decode(data.get("content", "")).decode("utf-8")
+        return {
+            "path": data.get("path", path),
+            "sha": data["sha"],
+            "content": content,
+            "size": data.get("size"),
+            "html_url": data.get("html_url"),
+        }
+
+    async def update_file_content(
+        self,
+        owner: str,
+        repo: str,
+        path: str,
+        content: str,
+        message: str,
+        sha: str,
+        branch: str,
+    ) -> dict[str, Any]:
+        r = await self._client.put(
+            f"/repos/{owner}/{repo}/contents/{quote(path, safe='/')}",
+            json={
+                "message": message,
+                "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
+                "sha": sha,
+                "branch": branch,
+            },
+        )
         r.raise_for_status()
         return r.json()

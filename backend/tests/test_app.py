@@ -94,3 +94,60 @@ def test_github_endpoints(client):
         ('pulls', 'Kimi-svga', 'Neko-Code'),
         ('issues', 'Kimi-svga', 'Neko-Code'),
     ]
+
+
+def test_github_file_endpoints(client):
+    calls = []
+
+    class FakeGitHubClient:
+        async def get_repo_tree(self, owner, repo, branch):
+            calls.append(('tree', owner, repo, branch))
+            return [{'path': 'src/main.py', 'type': 'blob'}]
+
+        async def get_file_content(self, owner, repo, path, ref):
+            calls.append(('get', owner, repo, path, ref))
+            return {'path': path, 'sha': 'abc123', 'content': 'print("hi")'}
+
+        async def update_file_content(self, owner, repo, path, content, message, sha, branch):
+            calls.append(('update', owner, repo, path, content, message, sha, branch))
+            return {'content': {'path': path, 'sha': 'def456'}}
+
+    async def override_github_client():
+        yield FakeGitHubClient()
+
+    app.dependency_overrides[get_github_client] = override_github_client
+
+    tree_response = client.get('/api/github/repos/Kimi-svga/Neko-Code/tree?branch=main')
+    assert tree_response.status_code == 200
+    assert tree_response.json() == [{'path': 'src/main.py', 'type': 'blob'}]
+
+    file_response = client.get('/api/github/repos/Kimi-svga/Neko-Code/contents/src/main.py?ref=main')
+    assert file_response.status_code == 200
+    assert file_response.json()['content'] == 'print("hi")'
+
+    update_response = client.put(
+        '/api/github/repos/Kimi-svga/Neko-Code/contents/src/main.py',
+        json={
+            'content': 'print("bye")',
+            'message': 'Update main.py',
+            'sha': 'abc123',
+            'branch': 'main',
+        },
+    )
+    assert update_response.status_code == 200
+    assert update_response.json() == {'content': {'path': 'src/main.py', 'sha': 'def456'}}
+
+    assert calls == [
+        ('tree', 'Kimi-svga', 'Neko-Code', 'main'),
+        ('get', 'Kimi-svga', 'Neko-Code', 'src/main.py', 'main'),
+        (
+            'update',
+            'Kimi-svga',
+            'Neko-Code',
+            'src/main.py',
+            'print("bye")',
+            'Update main.py',
+            'abc123',
+            'main',
+        ),
+    ]

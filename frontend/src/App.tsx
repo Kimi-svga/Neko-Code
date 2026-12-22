@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -24,9 +24,12 @@ import {
 } from 'lucide-react'
 
 import { GitHubIcon, GitHubLoginButton } from './components/github'
+import { ErrorCard, LoginPanel, StatusCard } from './components/States'
 import type { GitHubCommit } from './lib/api'
 import { formatRelativeTime, shortSha } from './lib/format'
 import { useGitHubData } from './lib/useGitHubData'
+
+const EditorPage = lazy(() => import('./components/EditorPage'))
 
 const tabs = [
   { id: 'dashboard', label: 'Дашборд', icon: LayoutGrid },
@@ -74,39 +77,6 @@ function Card({ title, icon: Icon, children, className = '', onClose }: CardProp
         )}
       </div>
       {children}
-    </section>
-  )
-}
-
-function LoginPanel() {
-  return (
-    <section className="card login-card">
-      <div className="card-title">
-        <GitHubIcon size={18} />
-        <span>GitHub</span>
-      </div>
-      <h2>Войди через GitHub</h2>
-      <p className="meta">Реальные репозитории, коммиты, PR и issues.</p>
-      <GitHubLoginButton withLabel />
-    </section>
-  )
-}
-
-function StatusCard({ children }: { children: ReactNode }) {
-  return (
-    <section className="card wide">
-      <p className="meta">{children}</p>
-    </section>
-  )
-}
-
-function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <section className="card wide error-card">
-      <p className="meta">{message}</p>
-      <button type="button" className="text-button" onClick={onRetry}>
-        Повторить
-      </button>
     </section>
   )
 }
@@ -536,14 +506,18 @@ function App() {
       )}
 
       {activeTab === 'code' && (
-        <div className="screen">
-          <header className="page-header">
-            <h1>Код</h1>
-          </header>
-          <section className="card placeholder">
-            <p className="muted">Раздел в разработке</p>
-          </section>
-        </div>
+        <Suspense fallback={<StatusCard>Загрузка редактора...</StatusCard>}>
+          <EditorPage
+            auth={data.auth}
+            repos={data.repos}
+            selectedRepo={data.selectedRepo}
+            loading={data.loading}
+            error={data.error}
+            theme={theme}
+            onSelectRepo={(repo) => void data.selectRepo(repo)}
+            onRetry={() => void data.refresh()}
+          />
+        </Suspense>
       )}
 
       {activeTab === 'commits' && (
