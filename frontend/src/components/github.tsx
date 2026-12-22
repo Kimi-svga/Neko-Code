@@ -17,15 +17,16 @@ export function GitHubIcon({ size = 20 }: GitHubIconProps) {
   )
 }
 
-export function GitHubLoginButton() {
+export function GitHubLoginButton({ withLabel = false }: { withLabel?: boolean }) {
   return (
     <a
-      className="icon-button"
+      className={withLabel ? 'github-login-button' : 'icon-button'}
       href="/auth/github"
       aria-label="Войти с GitHub"
       title="Войти с GitHub"
     >
       <GitHubIcon />
+      {withLabel && <span>Войти с GitHub</span>}
     </a>
   )
 }

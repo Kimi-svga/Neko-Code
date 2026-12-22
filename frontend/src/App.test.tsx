@@ -1,11 +1,115 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
 
+const authMe = {
+  authenticated: true,
+  user: { login: 'octocat', name: 'Octo Cat', avatar: null },
+  meta: { author: 'Kimi-svga', telegram: 'https://t.me/P4Devl' },
+}
+
+const githubUser = {
+  login: 'octocat',
+  name: 'Octo Cat',
+  avatar_url: '',
+  public_repos: 12,
+  followers: 248,
+  following: 7,
+  html_url: 'https://github.com/octocat',
+}
+
+const repos = [
+  {
+    id: 1,
+    name: 'Neko-Code',
+    full_name: 'octocat/Neko-Code',
+    owner: { login: 'octocat' },
+    default_branch: 'main',
+    updated_at: '2026-12-22T04:00:00Z',
+    html_url: 'https://github.com/octocat/Neko-Code',
+  },
+]
+
+const commits = [
+  {
+    sha: 'a1b2c3d1234',
+    commit: {
+      message: 'feat: real data',
+      author: { date: '2026-12-22T04:00:00Z' },
+    },
+    html_url: 'https://github.com/octocat/Neko-Code/commit/a1b2c3d1234',
+  },
+]
+
+const pulls = [
+  {
+    id: 1,
+    number: 2,
+    title: 'Real PR',
+    state: 'open',
+    html_url: 'https://github.com/octocat/Neko-Code/pull/2',
+  },
+]
+
+const issues = [
+  {
+    id: 2,
+    number: 4,
+    title: 'Real issue',
+    state: 'open',
+    html_url: 'https://github.com/octocat/Neko-Code/issues/4',
+  },
+]
+
+function mockApi(authenticated = true) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url =
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    let body: unknown
+
+    if (url === '/auth/me') {
+      body = authenticated ? authMe : { authenticated: false }
+    } else if (url === '/auth/logout' && init?.method === 'POST') {
+      body = { ok: true }
+    } else if (!authenticated) {
+      throw new Error(`Unexpected request: ${url}`)
+    } else if (url === '/api/github/user') {
+      body = githubUser
+    } else if (url === '/api/github/repos') {
+      body = repos
+    } else if (url.includes('/commits')) {
+      body = commits
+    } else if (url.includes('/pulls')) {
+      body = pulls
+    } else if (url.includes('/issues')) {
+      body = issues
+    } else {
+      throw new Error(`Unexpected request: ${url}`)
+    }
+
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+    } as Response
+  })
+
+  vi.stubGlobal('fetch', fetchMock)
+}
+
+beforeEach(() => {
+  mockApi()
+  document.documentElement.dataset.theme = 'mocha'
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('App', () => {
-  it('renders the dashboard reference content', () => {
+  it('renders real GitHub data', async () => {
     render(<App />)
 
     expect(screen.getByText('Neko Code')).toBeInTheDocument()
@@ -13,26 +117,29 @@ describe('App', () => {
       screen.getByPlaceholderText('commit, push, review, terminal...'),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { name: 'feat: catppuccin theme' }),
+      await screen.findByRole('heading', { name: 'feat: real data' }),
     ).toBeInTheDocument()
     expect(screen.getByText('БЫСТРЫЕ ДЕЙСТВИЯ')).toBeInTheDocument()
     expect(screen.getByText('ПОСЛЕДНИЕ КОММИТЫ')).toBeInTheDocument()
+    expect(screen.getByText('PR 1')).toBeInTheDocument()
+    expect(screen.getByText('Issues: 1')).toBeInTheDocument()
   })
 
-  it('switches between dashboard and profile', async () => {
+  it('switches between dashboard and profile with real user data', async () => {
     const user = userEvent.setup()
     render(<App />)
 
+    await screen.findByRole('heading', { name: 'feat: real data' })
     await user.click(screen.getByRole('button', { name: 'Профиль' }))
 
     expect(screen.getByRole('heading', { name: 'Профиль' })).toBeInTheDocument()
-    expect(screen.getByText('@neko_dev')).toBeInTheDocument()
+    expect((await screen.findAllByText('@octocat')).length).toBeGreaterThan(0)
     expect(screen.getByText('248')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Дашборд' }))
 
     expect(
-      screen.getByRole('heading', { name: 'feat: catppuccin theme' }),
+      await screen.findByRole('heading', { name: 'feat: real data' }),
     ).toBeInTheDocument()
   })
 
@@ -40,9 +147,10 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
+    await screen.findByRole('heading', { name: 'feat: real data' })
     await user.click(screen.getByRole('button', { name: 'Профиль' }))
 
-    const sounds = screen.getByRole('switch', { name: 'Neko sounds' })
+    const sounds = await screen.findByRole('switch', { name: 'Neko sounds' })
     expect(sounds).toHaveAttribute('aria-checked', 'false')
 
     await user.click(sounds)
@@ -56,6 +164,7 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
+    await screen.findByRole('heading', { name: 'feat: real data' })
     await user.click(screen.getByRole('button', { name: 'Скрыть PR' }))
 
     expect(screen.queryByText('открытые')).not.toBeInTheDocument()
@@ -65,25 +174,35 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: 'Push' }))
+    await user.click(await screen.findByRole('button', { name: 'Push' }))
 
     expect(screen.getByLabelText('Командная строка')).toHaveValue('Push ')
   })
 
-  it('provides GitHub OAuth login links', async () => {
+  it('provides GitHub OAuth login links when logged out', async () => {
+    mockApi(false)
     const user = userEvent.setup()
     render(<App />)
 
-    expect(screen.getByRole('link', { name: 'Войти с GitHub' })).toHaveAttribute(
-      'href',
-      '/auth/github',
-    )
+    const dashboardLinks = await screen.findAllByRole('link', { name: 'Войти с GitHub' })
+    expect(dashboardLinks[0]).toHaveAttribute('href', '/auth/github')
 
     await user.click(screen.getByRole('button', { name: 'Профиль' }))
 
-    expect(screen.getByRole('link', { name: 'Войти с GitHub' })).toHaveAttribute(
-      'href',
-      '/auth/github',
-    )
+    const profileLinks = await screen.findAllByRole('link', { name: 'Войти с GitHub' })
+    expect(profileLinks[0]).toHaveAttribute('href', '/auth/github')
+  })
+
+  it('logs out and shows the login panel', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'feat: real data' })
+    await user.click(screen.getByRole('button', { name: 'Профиль' }))
+    await user.click(await screen.findByRole('button', { name: 'Выйти' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Войди через GitHub' }),
+    ).toBeInTheDocument()
   })
 })
