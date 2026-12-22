@@ -269,6 +269,26 @@ export default function EditorPage({
             <>
               <div className="editor-toolbar">
                 <span className="file-name">{selectedFile.path}</span>
+                {dirty && <span className="meta">Unsaved changes</span>}
+              </div>
+              {savedMessage && <p className="meta">{savedMessage}</p>}
+              <Editor
+                height="60vh"
+                language={language}
+                value={fileContent}
+                onChange={(value) => {
+                  setFileContent(value ?? '')
+                  setDirty(true)
+                  setSavedMessage(null)
+                }}
+                theme={theme === 'latte' ? 'vs' : 'vs-dark'}
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 13,
+                  automaticLayout: true,
+                }}
+              />
+              <div className="editor-actions glass">
                 <select
                   aria-label="Язык"
                   value={language}
@@ -289,23 +309,6 @@ export default function EditorPage({
                   {saving ? 'Сохранение...' : 'Сохранить'}
                 </button>
               </div>
-              {savedMessage && <p className="meta">{savedMessage}</p>}
-              <Editor
-                height="60vh"
-                language={language}
-                value={fileContent}
-                onChange={(value) => {
-                  setFileContent(value ?? '')
-                  setDirty(true)
-                  setSavedMessage(null)
-                }}
-                theme={theme === 'latte' ? 'vs' : 'vs-dark'}
-                options={{
-                  minimap: { enabled: false },
-                  fontSize: 13,
-                  automaticLayout: true,
-                }}
-              />
             </>
           ) : (
             <StatusCard>Выбери файл слева</StatusCard>

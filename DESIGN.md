@@ -1,0 +1,59 @@
+# Neko Code Design System
+
+## Philosophy
+
+From developer to developer. Dense, predictable, mobile-first interface for people who write code.
+
+## Principles
+
+1. Developer is a colleague, not a user — dense, predictable interface. No ten-screen tutorials.
+2. Intent over navigation — command line and gestures as the primary entry.
+3. Modularity as freedom — Bento panel is a constructor.
+4. Restraint equals professionalism — one accent, borders instead of shadows for content.
+5. Mobile means thumb — primary actions in the bottom third of the screen.
+6. Cat is a rare sight — mascot in brand and fallbacks only.
+
+## Anti-slop checklist
+
+- No generic gradient heroes.
+- No nested card grids without a clear purpose.
+- No eyebrow labels everywhere.
+- No font-only makeover; use a coherent design system.
+- One accent color and clear borders for content.
+- Liquid glass only for floating layers, never for all content.
+
+## Typography
+
+- UI: IBM Plex Sans.
+- Code: JetBrains Mono.
+- Sizes: 11px labels, 13px body, 16px titles, 22px numbers.
+
+## Themes
+
+- `mocha` — Catppuccin Mocha.
+- `latte` — Catppuccin Latte.
+- `tokyo-night` — Tokyo Night.
+- `nord` — Nord.
+- `gruvbox` — Gruvbox.
+- `one-dark` — One Dark.
+- `dracula` — Dracula.
+- `monokai` — Monokai.
+
+Selected theme is stored in `localStorage` under `neko-theme`.
+
+## Geometry and liquid glass
+
+- Radii: 6px buttons, 10px inner controls, 16px Bento tiles and floating layers.
+- Content: opaque surfaces with 1px borders.
+- Liquid glass: tab bar, editor action bar, command sheet.
+- Glass: translucent surface, backdrop blur 18px, saturate 140%, subtle border.
+- Motion: ≤200ms, ease-out.
+
+## Mobile UX
+
+- Touch targets: 44–48px on coarse-pointer devices.
+- Primary actions in the bottom third of the screen.
+- Bottom tab bar with labels.
+- Every gesture paired with a visible control.
+- Loading, error, and empty states for all remote data.
+- Editor optimized for quick fixes and code review, not a desktop IDE clone.

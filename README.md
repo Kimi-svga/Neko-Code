@@ -4,13 +4,10 @@
 
 **From developer to developer.**
 
-A mobile developer cockpit: code editor, GitHub integration, commits, and a modular Bento dashboard — all in one place. Built with character, designed for focus.
+A mobile developer cockpit: code editor, GitHub integration, commits, and a modular Bento dashboard — all in one place. Built for focus, touch, and quick fixes.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Made with Love](https://img.shields.io/badge/made%20with-%E2%9D%A4%EF%B8%8F-red?style=flat-square)](https://t.me/P4Devl)
-[![Philosophy](https://img.shields.io/badge/philosophy-from%20developer%20to%20developer-14b8a6?style=flat-square)](#-philosophy)
-[![Status](https://img.shields.io/badge/status-in%20development-fab387?style=flat-square)](#-roadmap)
-[![Telegram](https://img.shields.io/badge/telegram-@P4Devl-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/P4Devl)
+[![Made with Love](https://img.shields.io/badge/Made%20with%20Love-%E2%9D%A4%EF%B8%8F-red.svg?style=flat-square)](https://t.me/P4Devl)
 
 </div>
 
@@ -37,49 +34,36 @@ We don't build an app for everyone. We build a tool for people who write code. E
 
 | Module | Description |
 |---|---|
-| 🍱 **Bento Dashboard** | Modular grid: repository, PRs, issues, commits, agent status, CI. Add and remove modules freely. |
-| ⌨️ **Command Line** | `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal` — everything through one input. |
-| 💻 **Code Editor** | Monaco Editor with repo/file switching, many programming languages and file icons. |
-| 🌿 **Git Operations** | Commit history, commit creation, push/pull (demo + real GitHub API in progress). |
-| 🐙 **GitHub Integration** | GitHub OAuth (in development), repositories, PRs, issues. |
-| 🎨 **Themes** | Catppuccin, Tokyo Night, Nord, Gruvbox, One Dark, Dracula and Monokai. |
-| 🧊 **Liquid Glass** | Floating layers only: tab bar and bottom sheets. Content stays opaque with borders. |
-| 🐱 **Cat Mascot** | Empty states and success toasts. Otherwise — a clean interface. |
+| 🍱 **Bento Dashboard** | Real repositories, latest commit, PR/issues counts, quick actions. Add and remove modules freely. |
+| ⌨️ **Command Palette** | Bottom sheet with Git commands: `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal`. |
+| 💻 **Code Editor** | Monaco Editor with repo/file/branch switching, many programming languages, file icons, and save via GitHub API. |
+| 🌿 **Git Operations** | Commit history, file update commits to the selected branch. |
+| 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
+| 🎨 **Themes** | Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
+| 🧊 **Liquid Glass** | Floating layers only: tab bar, editor action bar, command sheet. Content stays opaque with borders. |
+| 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
 
 ## 🛠️ Tech Stack
 
-<div align="center">
-
 | Layer | Technology |
 |---|---|
 | **Frontend** | React + Vite + TypeScript |
-| **Styling** | CSS variables, 8 developer themes |
+| **Styling** | CSS variables, 8 developer themes, liquid glass |
 | **Editor** | Monaco Editor |
-| **Icons** | Lucide (Iconify CDN) |
-| **Fonts** | Inter + JetBrains Mono |
+| **Icons** | Lucide + GitHub mark |
+| **Fonts** | IBM Plex Sans + JetBrains Mono |
 | **Backend** | Python + FastAPI |
 | **Auth** | GitHub OAuth 2.0 |
-| **Hosting** | Render (Docker, Free Plan) |
-| **Database** | Supabase PostgreSQL (Free) |
-| **PWA** | Vite PWA Plugin |
-| **Keep-alive** | GitHub Actions / Cloudflare Worker |
-
-</div>
+| **Hosting** | Render (Docker) |
+| **Sessions** | Supabase PostgreSQL planned for server-side sessions |
 
 ---
 
 ## 🚀 Quick Start
 
-### Demo (single file)
-
-```bash
-# Download and open in browser
-neko-code-catppuccin.html
-```
-
-Local development
+### Local development
 
 ```bash
 # Clone
@@ -102,7 +86,7 @@ PYTHONPATH=backend uvicorn app.main:app --reload --port 8000
 
 GitHub OAuth and sessions require `SECRET_KEY`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
-Tests
+### Tests
 
 Frontend tests require Node.js 22.22.2+.
 
@@ -116,7 +100,7 @@ cd ..
 PYTHONPATH=backend pytest backend/tests
 ```
 
-Docker
+### Docker
 
 ```bash
 docker build -t neko-code .
@@ -130,18 +114,21 @@ docker run -p 10000:8000 neko-code
 ```
 neko-code/
 ├── frontend/               # React + Vite + TypeScript
-│   └── src/
-│       ├── App.tsx         # Dashboard, Profile, navigation
-│       ├── main.tsx
-│       └── styles.css      # Catppuccin tokens and layout
+│   ├── src/
+│   │   ├── components/     # Dashboard, EditorPage, CommandPalette, States
+│   │   ├── lib/            # API client, GitHub data hook, editor helpers
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   └── styles.css      # themes, layout, liquid glass
+│   └── index.html
 ├── backend/                # Python + FastAPI
 │   ├── app/
-│   │   ├── routers/        # OAuth, GitHub proxy
+│   │   ├── routers/        # OAuth, GitHub proxy, files, branches
 │   │   ├── services/       # GitHub API client
 │   │   ├── config.py
 │   │   └── main.py
-│   ├── tests/
-│   └── requirements.txt
+│   └── tests/
+├── DESIGN.md
 ├── Dockerfile
 ├── LICENSE
 └── README.md
@@ -151,7 +138,7 @@ neko-code/
 
 🎨 Design System
 
-Palette (Catppuccin Mocha)
+Default palette (Catppuccin Mocha)
 ```
 Token Color Purpose
 --bg #1e1e2e App background
@@ -160,40 +147,44 @@ Token Color Purpose
 --surface-3 #45475a Active states
 --accent #cba6f7 Single accent (Mauve)
 --success #a6e3a1 Status dots
---warning #fab387 Status dots
---error #f38ba8 Status dots
 ```
+
 Typography
 ```
-· UI: Inter
+· UI: IBM Plex Sans
 · Code: JetBrains Mono
 · Sizes: 11px (labels), 13px (body), 16px (titles), 22px (numbers)
+```
 
 Geometry
 
-· Radii: 6px (buttons), 10px (inner), 16px (Bento tiles)
-· Depth: 1px borders + surface contrast, no shadows
+· Radii: 6px (buttons), 10px (inner), 16px (Bento tiles and floating layers)
+· Depth: 1px borders + surface contrast for content
+· Liquid glass: tab bar, editor action bar, command sheet
 · Motion: ≤200ms, ease-out
-```
+
+See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
+
 ---
-```
+
 🗺️ Roadmap
 
 ☑ Demo version (Bento + Monaco + Catppuccin)
 ☑ Philosophy and design system
 ☑ React + Vite scaffold
-☐ GitHub OAuth (backend proxy)
-☐ Real repositories and commits
-☐ File editing and branch switching
+☑ GitHub OAuth (backend proxy)
+☑ Real repositories and commits
+☑ File editing and branch switching
+☐ Command execution and CI check-runs
 ☐ PWA manifest
 ☐ Android widget (TWA)
 ☐ Public launch
-```
+
 ---
 
 🤝 Contributing
 
-The project is open to ideas and PRs. If you want to suggest a module, theme, or improvement — open an issue or reach out on Telegram.
+The project is open to ideas and PRs. If you want to suggest a module, theme, or improvement — open an issue or reach out to Telegram.
 
 ---
 
@@ -202,6 +193,6 @@ The project is open to ideas and PRs. If you want to suggest a module, theme, or
 <div align="center">
 
 Author: Kimi-svga
-From developer to developer. 
+From developer to developer.
 
 </div>
