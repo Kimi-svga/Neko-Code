@@ -65,3 +65,4 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Card titles use sentence case; no uppercase eyebrow labels.
 - Hidden cards are stored in `localStorage` under `neko-hidden-cards` and can be restored.
 - Files flow: file list → full-screen view/edit; no sidebar inside the editor and tabs stay visible while loading.
+- Editor palette: Ctrl/Cmd+Shift+P for commands and files; Find/Replace sheet keeps read-only View mode safe.
