@@ -7,8 +7,8 @@ import {
   Cat,
   ChevronDown,
   Circle,
-  Code,
   Folder,
+  FolderOpen,
   GitBranch,
   GitCommit,
   GitPullRequest,
@@ -42,7 +42,7 @@ const EditorPage = lazy(() => import('./components/EditorPage'))
 
 const tabs = [
   { id: 'dashboard', label: 'Дашборд', icon: LayoutGrid },
-  { id: 'code', label: 'Код', icon: Code },
+  { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'commits', label: 'Коммиты', icon: GitCommit },
   { id: 'profile', label: 'Профиль', icon: User },
 ] as const
@@ -663,7 +663,7 @@ function App() {
         <Profile theme={theme} onThemeChange={setTheme} data={data} />
       )}
 
-      {activeTab === 'code' && (
+      {activeTab === 'files' && (
         <Suspense fallback={<StatusCard>Загрузка редактора...</StatusCard>}>
           <EditorPage
             auth={data.auth}

@@ -93,6 +93,11 @@ function renderEditorPage() {
   )
 }
 
+async function openAppFile(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'src/App.tsx' }))
+  return screen.findByLabelText('Monaco editor')
+}
+
 beforeEach(() => {
   localStorage.clear()
   mockFetch()
@@ -103,13 +108,22 @@ afterEach(() => {
 })
 
 describe('EditorPage customization', () => {
+  it('shows the file browser before opening a file', async () => {
+    renderEditorPage()
+
+    expect(await screen.findByRole('heading', { name: 'Files' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Monaco editor')).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'src/App.tsx' })).toBeInTheDocument()
+  })
+
   it('opens multiple files as tabs and switches between them', async () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    const editor = await screen.findByLabelText('Monaco editor')
+    const editor = await openAppFile(user)
     expect(editor).toHaveValue('export default 1')
 
+    await user.click(screen.getByRole('button', { name: 'Files' }))
     await user.click(screen.getByRole('button', { name: 'README.md' }))
     await waitFor(() => expect(screen.getByLabelText('Monaco editor')).toHaveValue('# Readme'))
 
@@ -123,7 +137,8 @@ describe('EditorPage customization', () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    const editor = await screen.findByLabelText('Monaco editor')
+    const editor = await openAppFile(user)
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
     await user.type(editor, 'x')
 
     expect(localStorage.getItem('neko-draft:octocat/Neko-Code:main:src/App.tsx')).toBe(
@@ -135,7 +150,7 @@ describe('EditorPage customization', () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    await screen.findByLabelText('Monaco editor')
+    await openAppFile(user)
     await user.click(screen.getByRole('button', { name: 'Настройки редактора' }))
 
     expect(screen.getByRole('dialog', { name: 'Настройки редактора' })).toBeInTheDocument()
@@ -155,7 +170,7 @@ describe('EditorPage customization', () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    await screen.findByLabelText('Monaco editor')
+    await openAppFile(user)
     await user.click(screen.getByRole('button', { name: 'Quick Open' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Quick Open' })
@@ -169,7 +184,8 @@ describe('EditorPage customization', () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    const editor = await screen.findByLabelText('Monaco editor')
+    const editor = await openAppFile(user)
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
     await user.type(editor, 'x')
     await user.click(screen.getByRole('button', { name: 'Commit' }))
 
@@ -192,9 +208,9 @@ describe('EditorPage customization', () => {
     const user = userEvent.setup()
     renderEditorPage()
 
-    await screen.findByLabelText('Monaco editor')
+    await screen.findByRole('option', { name: 'feature' })
     await user.selectOptions(screen.getByRole('combobox', { name: 'Ветка' }), 'feature')
-    await waitFor(() => expect(screen.getByLabelText('Monaco editor')).toHaveValue('export default 1'))
+    await openAppFile(user)
 
     await user.click(screen.getByRole('button', { name: 'Create PR' }))
     const dialog = screen.getByRole('dialog', { name: 'Create pull request' })
