@@ -24,12 +24,13 @@ From developer to developer. Dense, predictable, mobile-first interface for peop
 
 ## Typography
 
-- UI: Golos Text.
-- Code: JetBrains Mono.
-- Sizes: 11px labels, 13px body, 16px titles, 22px numbers.
+- UI: Inter.
+- Code and brand: JetBrains Mono.
+- Sizes: 11px labels, 14px body, 18–24px titles, 32px metrics.
 
 ## Themes
 
+- `neko` — Neko Midnight, default: deep graphite surfaces with a mint accent.
 - `mocha` — Catppuccin Mocha.
 - `latte` — Catppuccin Latte.
 - `tokyo-night` — Tokyo Night.
@@ -43,7 +44,8 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 
 ## Geometry and liquid glass
 
-- Radii: 6px buttons, 10px inner controls, 16px Bento tiles and floating layers.
+- Radii: 6px small buttons, 10–12px inner controls, 18px Bento tiles and floating layers; 16px on small phones.
+- Layout: fluid mobile column, two-column Bento from 480px, up to 1040px on desktop.
 - Content: opaque surfaces with stronger 1px borders for key containers.
 - Liquid glass: tab bar, editor bottom panel, command sheet, editor sheets (commit, PR, Quick Open, settings).
 - Glass: 82% surface, backdrop blur 24px, saturate 160%, subtle border and shadow.
@@ -53,7 +55,8 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Primary text uses brighter theme tokens; muted text stays readable.
 - Key containers use `surface-3` borders.
 - Headings and metrics use 700 weight and larger sizes.
-- Motion: ≤200ms, ease-out.
+- Accent is reserved for the brand, active states, focus, and primary actions.
+- Motion: ≤200ms, ease-out; reduced-motion preferences are respected.
 
 ## Mobile UX
 

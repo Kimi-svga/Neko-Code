@@ -56,6 +56,7 @@ const quickActions = [
 ] as const
 
 const themes = [
+  { id: 'neko', label: 'Neko Midnight' },
   { id: 'mocha', label: 'Catppuccin Mocha' },
   { id: 'latte', label: 'Catppuccin Latte' },
   { id: 'tokyo-night', label: 'Tokyo Night' },
@@ -645,7 +646,7 @@ function App() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard')
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = themes.find((item) => item.id === localStorage.getItem('neko-theme'))
-    return savedTheme?.id ?? 'mocha'
+    return savedTheme?.id ?? 'neko'
   })
   const data = useGitHubData()
 

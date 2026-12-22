@@ -124,6 +124,7 @@ describe('App', () => {
     render(<App />)
 
     expect(screen.getByText('NekoDev')).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-theme', 'neko')
     expect(
       screen.getByPlaceholderText('commit, push, review, terminal...'),
     ).toBeInTheDocument()
