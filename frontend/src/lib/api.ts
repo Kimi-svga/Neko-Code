@@ -1,0 +1,81 @@
+export type AuthUser = {
+  login: string
+  name: string
+  avatar: string | null
+}
+
+export type AuthMe = {
+  authenticated: boolean
+  user?: AuthUser
+  meta?: {
+    author: string
+    telegram: string
+  }
+}
+
+export type GitHubUser = {
+  login: string
+  name: string | null
+  avatar_url: string
+  public_repos: number
+  followers: number
+  following: number
+  html_url: string
+}
+
+export type Repository = {
+  id: number
+  name: string
+  full_name: string
+  owner: {
+    login: string
+  }
+  default_branch: string
+  updated_at: string
+  html_url: string
+}
+
+export type GitHubCommit = {
+  sha: string
+  commit: {
+    message: string
+    author: {
+      date: string | null
+    } | null
+  }
+  html_url: string
+}
+
+export type PullRequest = {
+  id: number
+  number: number
+  title: string
+  state: string
+  html_url: string
+}
+
+export type GitHubIssue = {
+  id: number
+  number: number
+  title: string
+  state: string
+  html_url: string
+  pull_request?: unknown
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+      ...init?.headers,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`)
+  }
+
+  return (await response.json()) as T
+}

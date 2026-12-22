@@ -522,6 +522,83 @@ a:focus-visible {
   background: var(--surface-3);
 }
 
+.repo-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--muted);
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+  border-radius: 14px;
+}
+
+.repo-picker select {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+}
+
+.repo-picker option {
+  color: var(--text);
+  background: var(--surface-1);
+}
+
+.login-card,
+.error-card {
+  display: grid;
+  gap: 12px;
+}
+
+.login-card h2 {
+  margin: 0;
+}
+
+.github-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 10px 12px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.github-login-button:hover {
+  background: var(--surface-3);
+}
+
+.github-login-button:focus-visible,
+.text-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.text-button {
+  padding: 8px 12px;
+  color: var(--accent);
+  cursor: pointer;
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 @media (min-width: 720px) {
   .app {
     padding-top: 32px;

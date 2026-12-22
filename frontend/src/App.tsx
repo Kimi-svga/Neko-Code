@@ -10,7 +10,7 @@ import {
   GitCommit,
   GitPullRequest,
   LayoutGrid,
-  List,
+  LogOut,
   Palette,
   Pin,
   Plus,
@@ -24,6 +24,9 @@ import {
 } from 'lucide-react'
 
 import { GitHubIcon, GitHubLoginButton } from './components/github'
+import type { GitHubCommit } from './lib/api'
+import { formatRelativeTime, shortSha } from './lib/format'
+import { useGitHubData } from './lib/useGitHubData'
 
 const tabs = [
   { id: 'dashboard', label: 'Дашборд', icon: LayoutGrid },
@@ -39,14 +42,9 @@ const quickActions = [
   { label: 'Branch', icon: GitBranch },
 ] as const
 
-const commits = [
-  { hash: 'a1b2c3d', message: 'feat: catppuccin theme', time: '2 мин назад' },
-  { hash: 'e4f5g6h', message: 'fix: bento grid gap', time: '1 час назад' },
-  { hash: '17j8k9i', message: 'chore: update deps', time: '3 часа назад' },
-]
-
 type TabId = (typeof tabs)[number]['id']
 type Theme = 'mocha' | 'latte'
+type GitHubData = ReturnType<typeof useGitHubData>
 
 type CardProps = {
   title: string
@@ -80,10 +78,62 @@ function Card({ title, icon: Icon, children, className = '', onClose }: CardProp
   )
 }
 
-function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
+function LoginPanel() {
+  return (
+    <section className="card login-card">
+      <div className="card-title">
+        <GitHubIcon size={18} />
+        <span>GitHub</span>
+      </div>
+      <h2>Войди через GitHub</h2>
+      <p className="meta">Реальные репозитории, коммиты, PR и issues.</p>
+      <GitHubLoginButton withLabel />
+    </section>
+  )
+}
+
+function StatusCard({ children }: { children: ReactNode }) {
+  return (
+    <section className="card wide">
+      <p className="meta">{children}</p>
+    </section>
+  )
+}
+
+function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <section className="card wide error-card">
+      <p className="meta">{message}</p>
+      <button type="button" className="text-button" onClick={onRetry}>
+        Повторить
+      </button>
+    </section>
+  )
+}
+
+function CommitList({ commits }: { commits: GitHubCommit[] }) {
+  if (commits.length === 0) {
+    return <p className="meta">Нет коммитов</p>
+  }
+
+  return (
+    <div className="commit-list">
+      {commits.map((commit) => (
+        <div className="commit-row" key={commit.sha}>
+          <span className="hash">{shortSha(commit.sha)}</span>
+          <span className="commit-message">{commit.commit.message.split('\n')[0]}</span>
+          <span className="commit-time">{formatRelativeTime(commit.commit.author?.date)}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: GitHubData }) {
   const [command, setCommand] = useState('')
   const [hiddenCards, setHiddenCards] = useState<string[]>([])
   const commandRef = useRef<HTMLInputElement>(null)
+  const { auth, repos, selectedRepo, commits, pulls, issues, loading, error, selectRepo, refresh } = data
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -108,6 +158,126 @@ function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
     commandRef.current?.focus()
   }
 
+  const latestCommit = commits[0]
+
+  const renderContent = () => {
+    if (loading && !auth) {
+      return <StatusCard>Загрузка...</StatusCard>
+    }
+
+    if (!auth) {
+      return <LoginPanel />
+    }
+
+    if (loading) {
+      return <StatusCard>Загрузка данных...</StatusCard>
+    }
+
+    if (error) {
+      return <ErrorCard message={error} onRetry={() => void refresh()} />
+    }
+
+    if (!selectedRepo) {
+      return <StatusCard>Нет доступных репозиториев</StatusCard>
+    }
+
+    return (
+      <>
+        <label className="repo-picker">
+          <GitBranch size={16} />
+          <select
+            aria-label="Репозиторий"
+            value={selectedRepo.full_name}
+            onChange={(event) => {
+              const repo = repos.find((item) => item.full_name === event.target.value)
+              if (repo) void selectRepo(repo)
+            }}
+          >
+            {repos.map((repo) => (
+              <option key={repo.id} value={repo.full_name}>
+                {repo.full_name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="bento">
+          {isVisible('repo') && (
+            <Card
+              title={`${selectedRepo.full_name} / ${selectedRepo.default_branch}`}
+              icon={GitBranch}
+              className="wide"
+              onClose={() => hideCard('repo')}
+            >
+              {latestCommit ? (
+                <>
+                  <h2>{latestCommit.commit.message.split('\n')[0]}</h2>
+                  <p className="meta">
+                    {shortSha(latestCommit.sha)} · {formatRelativeTime(latestCommit.commit.author?.date)}
+                  </p>
+                </>
+              ) : (
+                <h2>Нет коммитов</h2>
+              )}
+              <div className="repo-status">
+                <span>PR {pulls.length}</span>
+                <span>Issues: {issues.length}</span>
+              </div>
+            </Card>
+          )}
+
+          {isVisible('pr') && (
+            <Card title="PR" icon={GitPullRequest} onClose={() => hideCard('pr')}>
+              <p className="metric">{pulls.length}</p>
+              <p className="metric-label">открытые</p>
+            </Card>
+          )}
+
+          {isVisible('issues') && (
+            <Card title="ISSUES" icon={Circle} onClose={() => hideCard('issues')}>
+              <p className="metric">{issues.length}</p>
+              <p className="metric-label">требуют внимания</p>
+            </Card>
+          )}
+
+          {isVisible('quick') && (
+            <Card
+              title="БЫСТРЫЕ ДЕЙСТВИЯ"
+              icon={Zap}
+              className="wide"
+              onClose={() => hideCard('quick')}
+            >
+              <div className="quick-actions">
+                {quickActions.map(({ label, icon: Icon }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="quick-action"
+                    onClick={() => runCommand(`${label} `)}
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {isVisible('commits') && (
+            <Card
+              title="ПОСЛЕДНИЕ КОММИТЫ"
+              icon={GitCommit}
+              className="wide"
+              onClose={() => hideCard('commits')}
+            >
+              <CommitList commits={commits} />
+            </Card>
+          )}
+        </div>
+      </>
+    )
+  }
+
   return (
     <div className="screen">
       <header className="topbar">
@@ -124,7 +294,7 @@ function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
           >
             <Plus size={20} />
           </button>
-          <GitHubLoginButton />
+          {auth && !auth.authenticated && <GitHubLoginButton />}
           <button
             type="button"
             className="icon-button"
@@ -148,94 +318,7 @@ function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
         <kbd>⌘K</kbd>
       </label>
 
-      <div className="bento">
-        {isVisible('repo') && (
-          <Card
-            title="NEKO-CODE / MAIN"
-            icon={GitBranch}
-            className="wide"
-            onClose={() => hideCard('repo')}
-          >
-            <h2>feat: catppuccin theme</h2>
-            <p className="meta">a1b2c3d · 2 мин назад</p>
-            <div className="repo-status">
-              <span className="status-line">
-                <span className="status-dot" />
-                CI passing
-              </span>
-              <span>PR 2</span>
-              <span>Issues: 4</span>
-            </div>
-          </Card>
-        )}
-
-        {isVisible('pr') && (
-          <Card title="PR" icon={GitPullRequest} onClose={() => hideCard('pr')}>
-            <p className="metric">2</p>
-            <p className="metric-label">открытые</p>
-          </Card>
-        )}
-
-        {isVisible('issues') && (
-          <Card title="ISSUES" icon={Circle} onClose={() => hideCard('issues')}>
-            <p className="metric">4</p>
-            <p className="metric-label">требуют внимания</p>
-          </Card>
-        )}
-
-        {isVisible('quick') && (
-          <Card
-            title="БЫСТРЫЕ ДЕЙСТВИЯ"
-            icon={Zap}
-            className="wide"
-            onClose={() => hideCard('quick')}
-          >
-            <div className="quick-actions">
-              {quickActions.map(({ label, icon: Icon }) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="quick-action"
-                  onClick={() => runCommand(`${label} `)}
-                >
-                  <Icon size={18} />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </Card>
-        )}
-
-        {isVisible('commits') && (
-          <Card
-            title="ПОСЛЕДНИЕ КОММИТЫ"
-            icon={GitCommit}
-            className="wide"
-            onClose={() => hideCard('commits')}
-          >
-            <div className="commit-list">
-              {commits.map((commit) => (
-                <div className="commit-row" key={commit.hash}>
-                  <span className="hash">{commit.hash}</span>
-                  <span className="commit-message">{commit.message}</span>
-                  <span className="commit-time">{commit.time}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
-
-        {isVisible('agent') && (
-          <Card
-            title="ЗАДАЧИ АГЕНТА"
-            icon={List}
-            className="wide"
-            onClose={() => hideCard('agent')}
-          >
-            <p className="meta">Все задачи выполнены</p>
-          </Card>
-        )}
-      </div>
+      {renderContent()}
     </div>
   )
 }
@@ -243,41 +326,103 @@ function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
 function Profile({
   theme,
   onThemeChange,
+  data,
 }: {
   theme: Theme
   onThemeChange: (theme: Theme) => void
+  data: GitHubData
 }) {
   const [soundsEnabled, setSoundsEnabled] = useState(false)
+  const { auth, githubUser, loading, error, refresh, logout } = data
+
+  if (loading && !auth) {
+    return (
+      <div className="screen">
+        <header className="page-header">
+          <h1>Профиль</h1>
+        </header>
+        <StatusCard>Загрузка профиля...</StatusCard>
+      </div>
+    )
+  }
+
+  if (!auth?.authenticated) {
+    return (
+      <div className="screen">
+        <header className="page-header">
+          <h1>Профиль</h1>
+        </header>
+        <LoginPanel />
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="screen">
+        <header className="page-header">
+          <h1>Профиль</h1>
+        </header>
+        <StatusCard>Загрузка профиля...</StatusCard>
+      </div>
+    )
+  }
+
+  if (error || !githubUser) {
+    return (
+      <div className="screen">
+        <header className="page-header">
+          <h1>Профиль</h1>
+        </header>
+        <ErrorCard message={error ?? 'Профиль не найден'} onRetry={() => void refresh()} />
+      </div>
+    )
+  }
+
+  const user = githubUser
+  const handle = user.login
+  const displayName = user.name || handle
+  const avatar = user.avatar_url || auth.user?.avatar
+  const author = auth.meta
+  const telegramHandle = author?.telegram.split('/').filter(Boolean).pop()
 
   return (
     <div className="screen">
       <header className="page-header">
         <h1>Профиль</h1>
-        <GitHubLoginButton />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Выйти"
+          title="Выйти"
+          onClick={() => void logout()}
+        >
+          <LogOut size={20} />
+        </button>
       </header>
 
       <section className="profile-identity">
         <div className="avatar">
-          <Cat size={32} />
+          {avatar ? <img className="avatar-image" src={avatar} alt="" /> : <Cat size={32} />}
         </div>
         <div>
-          <h2>Kimi-svga</h2>
-          <p className="muted">@neko_dev</p>
+          <h2>{displayName}</h2>
+          <p className="muted">@{handle}</p>
         </div>
       </section>
 
       <div className="stats">
         <div className="stat">
-          <strong>12</strong>
+          <strong>{user.public_repos}</strong>
           <span>РЕПО</span>
         </div>
         <div className="stat">
-          <strong>248</strong>
-          <span>КОММИТОВ</span>
+          <strong>{user.followers}</strong>
+          <span>ПОДПИСЧИКИ</span>
         </div>
         <div className="stat">
-          <strong>7</strong>
-          <span>STREAK</span>
+          <strong>{user.following}</strong>
+          <span>ПОДПИСКИ</span>
         </div>
       </div>
 
@@ -321,7 +466,7 @@ function Profile({
 
         <a
           className="setting-row"
-          href="https://github.com/Kimi-svga"
+          href={user.html_url}
           target="_blank"
           rel="noreferrer"
         >
@@ -329,40 +474,44 @@ function Profile({
             <GitHubIcon size={18} />
             GitHub
           </span>
-          <span className="muted">@Kimi-svga</span>
+          <span className="muted">@{handle}</span>
         </a>
       </section>
 
-      <section className="author-card">
-        <div className="author-identity">
-          <div className="avatar small">
-            <Cat size={24} />
-          </div>
-          <div>
-            <h3>Kimi-svga</h3>
-            <p className="muted">Author · Neko Code</p>
-          </div>
-        </div>
-        <a
-          className="telegram-button"
-          href="https://t.me/P4Devl"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Send size={16} />
-          @P4Devl
-        </a>
-      </section>
+      {author && (
+        <>
+          <section className="author-card">
+            <div className="author-identity">
+              <div className="avatar small">
+                <Cat size={24} />
+              </div>
+              <div>
+                <h3>{author.author}</h3>
+                <p className="muted">Author · Neko Code</p>
+              </div>
+            </div>
+            <a
+              className="telegram-button"
+              href={author.telegram}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Send size={16} />
+              @{telegramHandle}
+            </a>
+          </section>
 
-      <a
-        className="telegram-note"
-        href="https://t.me/P4Devl"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <Pin size={18} />
-        <span>Больше новостей о проекте и авторе — в Telegram-канале</span>
-      </a>
+          <a
+            className="telegram-note"
+            href={author.telegram}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Pin size={18} />
+            <span>Больше новостей о проекте и авторе — в Telegram-канале</span>
+          </a>
+        </>
+      )}
     </div>
   )
 }
@@ -370,6 +519,7 @@ function Profile({
 function App() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard')
   const [theme, setTheme] = useState<Theme>('mocha')
+  const data = useGitHubData()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -378,21 +528,48 @@ function App() {
   return (
     <main className="app">
       {activeTab === 'dashboard' && (
-        <Dashboard onOpenProfile={() => setActiveTab('profile')} />
+        <Dashboard onOpenProfile={() => setActiveTab('profile')} data={data} />
       )}
 
       {activeTab === 'profile' && (
-        <Profile theme={theme} onThemeChange={setTheme} />
+        <Profile theme={theme} onThemeChange={setTheme} data={data} />
       )}
 
-      {(activeTab === 'code' || activeTab === 'commits') && (
+      {activeTab === 'code' && (
         <div className="screen">
           <header className="page-header">
-            <h1>{activeTab === 'code' ? 'Код' : 'Коммиты'}</h1>
+            <h1>Код</h1>
           </header>
           <section className="card placeholder">
             <p className="muted">Раздел в разработке</p>
           </section>
+        </div>
+      )}
+
+      {activeTab === 'commits' && (
+        <div className="screen">
+          <header className="page-header">
+            <h1>Коммиты</h1>
+          </header>
+          {data.loading && !data.auth ? (
+            <StatusCard>Загрузка...</StatusCard>
+          ) : !data.auth ? (
+            <LoginPanel />
+          ) : data.loading ? (
+            <StatusCard>Загрузка коммитов...</StatusCard>
+          ) : data.error ? (
+            <ErrorCard message={data.error} onRetry={() => void data.refresh()} />
+          ) : !data.selectedRepo ? (
+            <StatusCard>Нет доступных репозиториев</StatusCard>
+          ) : (
+            <Card
+              title={`${data.selectedRepo.full_name} / ${data.selectedRepo.default_branch}`}
+              icon={GitCommit}
+              className="wide"
+            >
+              <CommitList commits={data.commits} />
+            </Card>
+          )}
         </div>
       )}
 
