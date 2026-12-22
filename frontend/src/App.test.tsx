@@ -211,4 +211,17 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Войди через GitHub' }),
     ).toBeInTheDocument()
   })
+
+  it('opens command palette and selects a command', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'feat: real data' })
+    await user.click(screen.getByLabelText('Командная строка'))
+
+    expect(await screen.findByText('Commands')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'push' }))
+
+    expect(screen.getByLabelText('Командная строка')).toHaveValue('push ')
+  })
 })

@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { CommandPalette } from './components/CommandPalette'
 import { GitHubIcon, GitHubLoginButton } from './components/github'
 import { ErrorCard, LoginPanel, StatusCard } from './components/States'
 import type { GitHubCommit } from './lib/api'
@@ -112,6 +113,7 @@ function CommitList({ commits }: { commits: GitHubCommit[] }) {
 
 function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: GitHubData }) {
   const [command, setCommand] = useState('')
+  const [commandOpen, setCommandOpen] = useState(false)
   const [hiddenCards, setHiddenCards] = useState<string[]>([])
   const commandRef = useRef<HTMLInputElement>(null)
   const { auth, repos, selectedRepo, commits, pulls, issues, loading, error, selectRepo, refresh } = data
@@ -293,11 +295,21 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
           ref={commandRef}
           value={command}
           onChange={(event) => setCommand(event.target.value)}
+          onFocus={() => setCommandOpen(true)}
           placeholder="commit, push, review, terminal..."
           aria-label="Командная строка"
         />
         <kbd>⌘K</kbd>
       </label>
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onSelect={(command) => {
+          runCommand(`${command} `)
+          setCommandOpen(false)
+        }}
+      />
 
       {renderContent()}
     </div>
@@ -563,7 +575,7 @@ function App() {
         </div>
       )}
 
-      <nav className="tabbar" aria-label="Основная навигация">
+      <nav className="tabbar glass" aria-label="Основная навигация">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
