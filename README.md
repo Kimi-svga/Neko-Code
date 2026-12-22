@@ -42,6 +42,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
 | 🎨 **Themes** | Neko Midnight, Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
 | 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor sheets. Content stays opaque with stronger borders. |
+| 📱 **PWA** | Installable app shell, offline static caching, install button, and Apple touch icon. API and auth responses are never cached. |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
@@ -169,6 +170,16 @@ See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
 
 ---
 
+📱 PWA
+
+- Production registers `/sw.js`; the Vite development server does not register it.
+- The service worker caches the app shell and public static assets for offline launch.
+- `/api/`, `/auth/`, and `/health` bypass the cache.
+- The install button appears when the browser supports `beforeinstallprompt`.
+- On iOS, use Safari → Share → Add to Home Screen.
+
+---
+
 🗺️ Roadmap
 
 ☑ Demo version (Bento + Monaco + Neko Midnight)
@@ -178,7 +189,7 @@ See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
 ☑ Real repositories and commits
 ☑ File editing and branch switching
 ☐ Command execution and CI check-runs
-☐ PWA manifest
+☑ PWA manifest and offline app shell
 ☐ Android widget (TWA)
 ☐ Public launch
 
