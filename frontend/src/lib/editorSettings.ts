@@ -8,7 +8,7 @@ export type EditorSettings = {
   quickToolsItems: string[]
 }
 
-export type QuickToolAction = 'format' | 'find'
+export type QuickToolAction = 'format' | 'find' | 'goto-line' | 'undo' | 'redo'
 
 export type QuickToolItem = {
   id: string
@@ -35,6 +35,9 @@ export const quickToolItems: QuickToolItem[] = [
   { id: 'slash', label: '/', insert: '/' },
   { id: 'format', label: 'Format', action: 'format' },
   { id: 'find', label: 'Find', action: 'find' },
+  { id: 'goto-line', label: 'Go to line', action: 'goto-line' },
+  { id: 'undo', label: 'Undo', action: 'undo' },
+  { id: 'redo', label: 'Redo', action: 'redo' },
 ]
 
 const defaultQuickToolIds = [
@@ -48,6 +51,9 @@ const defaultQuickToolIds = [
   'semicolon',
   'format',
   'find',
+  'goto-line',
+  'undo',
+  'redo',
 ]
 
 export const defaultEditorSettings: EditorSettings = {

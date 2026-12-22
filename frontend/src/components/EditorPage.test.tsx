@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -49,8 +49,13 @@ function mockFetch() {
 
       if (init?.method === 'PUT' && url.includes('/contents/')) {
         body = { content: { sha: 'sha3' } }
+      } else if (init?.method === 'POST' && url.endsWith('/pulls')) {
+        body = { number: 42, html_url: 'https://github.com/octocat/Neko-Code/pull/42' }
       } else if (url.endsWith('/branches')) {
-        body = [{ name: 'main', commit: { sha: 'a1' }, protected: false }]
+        body = [
+          { name: 'main', commit: { sha: 'a1' }, protected: false },
+          { name: 'feature', commit: { sha: 'a2' }, protected: false },
+        ]
       } else if (url.includes('/tree?')) {
         body = [
           { path: 'src/App.tsx', type: 'file', sha: 'sha1' },
@@ -144,5 +149,60 @@ describe('EditorPage customization', () => {
 
     await user.click(screen.getByRole('switch', { name: 'QuickTools' }))
     expect(screen.queryByRole('button', { name: 'Tab' })).not.toBeInTheDocument()
+  })
+
+  it('opens files through Quick Open', async () => {
+    const user = userEvent.setup()
+    renderEditorPage()
+
+    await screen.findByLabelText('Monaco editor')
+    await user.click(screen.getByRole('button', { name: 'Quick Open' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Quick Open' })
+    await user.type(within(dialog).getByLabelText('Search files'), 'README')
+    await user.click(within(dialog).getByRole('button', { name: 'README.md' }))
+
+    await waitFor(() => expect(screen.getByLabelText('Monaco editor')).toHaveValue('# Readme'))
+  })
+
+  it('commits with a custom message through the diff sheet', async () => {
+    const user = userEvent.setup()
+    renderEditorPage()
+
+    const editor = await screen.findByLabelText('Monaco editor')
+    await user.type(editor, 'x')
+    await user.click(screen.getByRole('button', { name: 'Commit' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Commit changes' })
+    const messageInput = within(dialog).getByLabelText('Commit message')
+    expect(messageInput).toHaveValue('Update App.tsx')
+
+    await user.clear(messageInput)
+    await user.type(messageInput, 'feat: update editor')
+    await user.click(within(dialog).getByRole('button', { name: 'Commit' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Commit changes' })).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByText('Committed')).toBeInTheDocument()
+    expect(localStorage.getItem('neko-draft:octocat/Neko-Code:main:src/App.tsx')).toBeNull()
+  })
+
+  it('creates a pull request from a feature branch', async () => {
+    const user = userEvent.setup()
+    renderEditorPage()
+
+    await screen.findByLabelText('Monaco editor')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ветка' }), 'feature')
+    await waitFor(() => expect(screen.getByLabelText('Monaco editor')).toHaveValue('export default 1'))
+
+    await user.click(screen.getByRole('button', { name: 'Create PR' }))
+    const dialog = screen.getByRole('dialog', { name: 'Create pull request' })
+    await user.click(within(dialog).getByRole('button', { name: 'Create PR' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Create pull request' })).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByText('PR #42 создан')).toBeInTheDocument()
   })
 })

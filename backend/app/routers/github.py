@@ -16,6 +16,13 @@ class FileUpdateRequest(BaseModel):
     branch: str
 
 
+class PullRequestCreateRequest(BaseModel):
+    title: str
+    head: str
+    base: str
+    body: str | None = None
+
+
 async def get_github_client(request: Request) -> AsyncIterator[GitHubClient]:
     token = request.session.get("token")
     if not token:
@@ -61,6 +68,23 @@ async def get_pulls(
     client: GitHubClient = Depends(get_github_client),
 ):
     return await client.get_pulls(owner, repo)
+
+
+@router.post("/repos/{owner}/{repo}/pulls")
+async def create_pull_request(
+    owner: str,
+    repo: str,
+    payload: PullRequestCreateRequest,
+    client: GitHubClient = Depends(get_github_client),
+):
+    return await client.create_pull_request(
+        owner,
+        repo,
+        payload.title,
+        payload.head,
+        payload.base,
+        payload.body,
+    )
 
 
 @router.get("/repos/{owner}/{repo}/issues")
