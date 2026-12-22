@@ -75,3 +75,11 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Hidden cards are stored in `localStorage` under `neko-hidden-cards` and can be restored.
 - Files flow: file list → full-screen view/edit; no sidebar inside the editor and tabs stay visible while loading.
 - Editor palette: Ctrl/Cmd+Shift+P for commands and files; Find/Replace sheet keeps read-only View mode safe.
+
+## PWA
+
+- Installable standalone app with NekoDev icons and Apple touch icon.
+- Production-only service worker registration; no service worker in Vite development.
+- Offline fallback covers the app shell and public static assets, not authenticated data.
+- `/api/`, `/auth/`, and `/health` always bypass the service worker cache.
+- Install UI uses the browser's `beforeinstallprompt`; iOS users install through Safari's Share menu.

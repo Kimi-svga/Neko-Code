@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 
 import { CommandPalette } from './components/CommandPalette'
+import { PwaInstallButton } from './components/PwaInstallButton'
 import { GitHubIcon, GitHubLoginButton } from './components/github'
 import { ErrorCard, LoginPanel, StatusCard } from './components/States'
 import type { GitHubCommit } from './lib/api'
@@ -301,6 +302,7 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
           <span>NekoDev</span>
         </div>
         <div className="topbar-actions">
+          <PwaInstallButton />
           <button
             type="button"
             className="icon-button"
@@ -426,15 +428,18 @@ function Profile({
     <div className="screen">
       <header className="page-header">
         <h1>Профиль</h1>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Выйти"
-          title="Выйти"
-          onClick={() => void logout()}
-        >
-          <LogOut size={20} />
-        </button>
+        <div className="topbar-actions">
+          <PwaInstallButton />
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Выйти"
+            title="Выйти"
+            onClick={() => void logout()}
+          >
+            <LogOut size={20} />
+          </button>
+        </div>
       </header>
 
       <Card title="О профиле" icon={User}>
