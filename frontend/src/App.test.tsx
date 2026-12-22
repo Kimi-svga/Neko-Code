@@ -15,9 +15,16 @@ const githubUser = {
   name: 'Octo Cat',
   avatar_url: '',
   public_repos: 12,
+  public_gists: 3,
   followers: 248,
   following: 7,
   html_url: 'https://github.com/octocat',
+  bio: 'Mobile developer',
+  blog: 'https://example.com',
+  location: 'Moscow',
+  company: 'Neko',
+  twitter_username: 'octocat',
+  created_at: '2020-01-01T00:00:00Z',
 }
 
 const repos = [
@@ -29,6 +36,9 @@ const repos = [
     default_branch: 'main',
     updated_at: '2026-12-22T04:00:00Z',
     html_url: 'https://github.com/octocat/Neko-Code',
+    description: 'Mobile coding cockpit',
+    language: 'TypeScript',
+    stargazers_count: 42,
   },
 ]
 
@@ -120,8 +130,8 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'feat: real data' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('БЫСТРЫЕ ДЕЙСТВИЯ')).toBeInTheDocument()
-    expect(screen.getByText('ПОСЛЕДНИЕ КОММИТЫ')).toBeInTheDocument()
+    expect(screen.getByText('Быстрые действия')).toBeInTheDocument()
+    expect(screen.getByText('Последние коммиты')).toBeInTheDocument()
     expect(screen.getByText('PR 1')).toBeInTheDocument()
     expect(screen.getByText('Issues: 1')).toBeInTheDocument()
   })
@@ -136,6 +146,9 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Профиль' })).toBeInTheDocument()
     expect((await screen.findAllByText('@octocat')).length).toBeGreaterThan(0)
     expect(screen.getByText('248')).toBeInTheDocument()
+    expect(screen.getByText('Mobile developer')).toBeInTheDocument()
+    expect(screen.getByText('Moscow')).toBeInTheDocument()
+    expect(screen.getByText('TypeScript')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Дашборд' }))
 
@@ -174,6 +187,11 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Скрыть PR' }))
 
     expect(screen.queryByText('открытые')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Показать скрытые карточки/ }))
+
+    expect(await screen.findByText('открытые')).toBeInTheDocument()
+    expect(localStorage.getItem('neko-hidden-cards')).toBe('[]')
   })
 
   it('fills the command line from a quick action', async () => {

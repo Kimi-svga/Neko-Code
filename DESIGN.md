@@ -24,7 +24,7 @@ From developer to developer. Dense, predictable, mobile-first interface for peop
 
 ## Typography
 
-- UI: IBM Plex Sans.
+- UI: Golos Text.
 - Code: JetBrains Mono.
 - Sizes: 11px labels, 13px body, 16px titles, 22px numbers.
 
@@ -57,3 +57,10 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Every gesture paired with a visible control.
 - Loading, error, and empty states for all remote data.
 - Editor optimized for quick fixes and code review, not a desktop IDE clone.
+
+## Bento
+
+- One column on small screens, two columns from 480px.
+- Quick actions: two columns on small screens, four from 480px.
+- Card titles use sentence case; no uppercase eyebrow labels.
+- Hidden cards are stored in `localStorage` under `neko-hidden-cards` and can be restored.

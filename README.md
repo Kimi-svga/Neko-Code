@@ -34,7 +34,8 @@ We don't build an app for everyone. We build a tool for people who write code. E
 
 | Module | Description |
 |---|---|
-| 🍱 **Bento Dashboard** | Real repositories, latest commit, PR/issues counts, quick actions. Add and remove modules freely. |
+| 🍱 **Bento Dashboard** | Responsive real repositories, latest commit, PR/issues counts, quick actions. Hide and restore modules freely. |
+| 👤 **Profile** | GitHub bio, company/location/links, stats, recent repositories, and appearance settings. |
 | ⌨️ **Command Palette** | Bottom sheet with Git commands: `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal`. |
 | 💻 **Code Editor** | Monaco Editor with repo/file/branch switching, multi-tab editing, QuickTools, local draft recovery, editor settings, many programming languages, file icons, and save via GitHub API. |
 | 🌿 **Git Operations** | Commit history, file update commits to the selected branch. |
@@ -53,7 +54,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | **Styling** | CSS variables, 8 developer themes, liquid glass |
 | **Editor** | Monaco Editor |
 | **Icons** | Lucide + GitHub mark |
-| **Fonts** | IBM Plex Sans + JetBrains Mono |
+| **Fonts** | Golos Text + JetBrains Mono |
 | **Backend** | Python + FastAPI |
 | **Auth** | GitHub OAuth 2.0 |
 | **Hosting** | Render (Docker) |
@@ -151,7 +152,7 @@ Token Color Purpose
 
 Typography
 ```
-· UI: IBM Plex Sans
+· UI: Golos Text
 · Code: JetBrains Mono
 · Sizes: 11px (labels), 13px (body), 16px (titles), 22px (numbers)
 ```

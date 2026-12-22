@@ -1,5 +1,5 @@
 :root {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-family: 'Golos Text', system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color: var(--text);
@@ -199,6 +199,11 @@ select {
   background: var(--surface-2);
 }
 
+.icon-button:active,
+.quick-action:active {
+  background: var(--surface-3);
+}
+
 .icon-button:focus-visible,
 .quick-action:focus-visible,
 .tab:focus-visible,
@@ -244,7 +249,7 @@ a:focus-visible {
 
 .bento {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
 }
 
@@ -270,10 +275,16 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card h2 {
@@ -323,7 +334,7 @@ a:focus-visible {
 
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -399,9 +410,97 @@ a:focus-visible {
   font-size: 20px;
 }
 
+.profile-bio {
+  margin: 16px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.profile-tags,
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.profile-tag,
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--muted);
+  text-decoration: none;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.profile-link {
+  color: var(--accent);
+}
+
+.profile-link:hover {
+  background: var(--surface-3);
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.repo-list {
+  display: grid;
+  gap: 4px;
+}
+
+.repo-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.repo-row:hover {
+  background: var(--surface-2);
+  border-color: var(--surface-2);
+}
+
+.repo-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.repo-description {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.repo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.repo-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px;
 }
 
@@ -422,9 +521,8 @@ a:focus-visible {
 
 .stat span {
   margin-top: 4px;
-  color: var(--accent);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .settings {
@@ -770,6 +868,13 @@ a:focus-visible {
   font-size: 12px;
 }
 
+.restore-cards {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+
 .text-button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -1029,6 +1134,26 @@ a:focus-visible {
   .editor-tab-main,
   .editor-tab-close {
     padding: 10px 8px;
+  }
+}
+
+@media (min-width: 480px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .commit-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .commit-time {
+    grid-column: 2;
   }
 }
 

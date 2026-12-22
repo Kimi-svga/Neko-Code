@@ -2,20 +2,28 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import {
   ArrowDown,
   ArrowUp,
+  Briefcase,
+  Calendar,
   Cat,
   ChevronDown,
   Circle,
   Code,
+  Folder,
   GitBranch,
   GitCommit,
   GitPullRequest,
   LayoutGrid,
+  Link as LinkIcon,
   LogOut,
+  Mail,
+  MapPin,
   Palette,
   Pin,
   Plus,
+  RotateCcw,
   Search,
   Send,
+  Star,
   User,
   Volume2,
   X,
@@ -27,7 +35,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { GitHubIcon, GitHubLoginButton } from './components/github'
 import { ErrorCard, LoginPanel, StatusCard } from './components/States'
 import type { GitHubCommit } from './lib/api'
-import { formatRelativeTime, shortSha } from './lib/format'
+import { formatDate, formatRelativeTime, shortSha } from './lib/format'
 import { useGitHubData } from './lib/useGitHubData'
 
 const EditorPage = lazy(() => import('./components/EditorPage'))
@@ -114,8 +122,21 @@ function CommitList({ commits }: { commits: GitHubCommit[] }) {
 function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: GitHubData }) {
   const [command, setCommand] = useState('')
   const [commandOpen, setCommandOpen] = useState(false)
-  const [hiddenCards, setHiddenCards] = useState<string[]>([])
+  const [hiddenCards, setHiddenCards] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('neko-hidden-cards') ?? '[]')
+      return Array.isArray(saved)
+        ? saved.filter((id): id is string => typeof id === 'string')
+        : []
+    } catch {
+      return []
+    }
+  })
   const commandRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    localStorage.setItem('neko-hidden-cards', JSON.stringify(hiddenCards))
+  }, [hiddenCards])
   const { auth, repos, selectedRepo, commits, pulls, issues, loading, error, selectRepo, refresh } = data
 
   useEffect(() => {
@@ -131,8 +152,10 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
   }, [])
 
   const hideCard = (id: string) => {
-    setHiddenCards((current) => [...current, id])
+    setHiddenCards((current) => (current.includes(id) ? current : [...current, id]))
   }
+
+  const restoreCards = () => setHiddenCards([])
 
   const isVisible = (id: string) => !hiddenCards.includes(id)
 
@@ -184,6 +207,13 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
           </select>
         </label>
 
+        {hiddenCards.length > 0 && (
+          <button type="button" className="text-button restore-cards" onClick={restoreCards}>
+            <RotateCcw size={16} />
+            Показать скрытые карточки
+          </button>
+        )}
+
         <div className="bento">
           {isVisible('repo') && (
             <Card
@@ -217,7 +247,7 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
           )}
 
           {isVisible('issues') && (
-            <Card title="ISSUES" icon={Circle} onClose={() => hideCard('issues')}>
+            <Card title="Issues" icon={Circle} onClose={() => hideCard('issues')}>
               <p className="metric">{issues.length}</p>
               <p className="metric-label">требуют внимания</p>
             </Card>
@@ -225,7 +255,7 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
 
           {isVisible('quick') && (
             <Card
-              title="БЫСТРЫЕ ДЕЙСТВИЯ"
+              title="Быстрые действия"
               icon={Zap}
               className="wide"
               onClose={() => hideCard('quick')}
@@ -248,7 +278,7 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
 
           {isVisible('commits') && (
             <Card
-              title="ПОСЛЕДНИЕ КОММИТЫ"
+              title="Последние коммиты"
               icon={GitCommit}
               className="wide"
               onClose={() => hideCard('commits')}
@@ -316,6 +346,11 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
   )
 }
 
+function externalUrl(value: string | null | undefined): string | null {
+  if (!value) return null
+  return /^https?:\/\//.test(value) ? value : `https://${value}`
+}
+
 function Profile({
   theme,
   onThemeChange,
@@ -326,7 +361,7 @@ function Profile({
   data: GitHubData
 }) {
   const [soundsEnabled, setSoundsEnabled] = useState(false)
-  const { auth, githubUser, loading, error, refresh, logout } = data
+  const { auth, githubUser, repos, loading, error, refresh, logout } = data
 
   if (loading && !auth) {
     return (
@@ -378,6 +413,12 @@ function Profile({
   const avatar = user.avatar_url || auth.user?.avatar
   const author = auth.meta
   const telegramHandle = author?.telegram.split('/').filter(Boolean).pop()
+  const joinedDate = formatDate(user.created_at)
+  const websiteUrl = externalUrl(user.blog)
+  const twitterUrl = user.twitter_username
+    ? `https://twitter.com/${user.twitter_username}`
+    : null
+  const recentRepos = repos.slice(0, 5)
 
   return (
     <div className="screen">
@@ -394,32 +435,121 @@ function Profile({
         </button>
       </header>
 
-      <section className="profile-identity">
-        <div className="avatar">
-          {avatar ? <img className="avatar-image" src={avatar} alt="" /> : <Cat size={32} />}
+      <Card title="О профиле" icon={User}>
+        <div className="profile-identity">
+          <div className="avatar">
+            {avatar ? <img className="avatar-image" src={avatar} alt="" /> : <Cat size={32} />}
+          </div>
+          <div>
+            <h2>{displayName}</h2>
+            <p className="muted">@{handle}</p>
+          </div>
         </div>
-        <div>
-          <h2>{displayName}</h2>
-          <p className="muted">@{handle}</p>
-        </div>
-      </section>
+
+        {user.bio && <p className="profile-bio">{user.bio}</p>}
+
+        {(user.company || user.location || joinedDate) && (
+          <div className="profile-tags">
+            {user.company && (
+              <span className="profile-tag">
+                <Briefcase size={14} />
+                {user.company}
+              </span>
+            )}
+            {user.location && (
+              <span className="profile-tag">
+                <MapPin size={14} />
+                {user.location}
+              </span>
+            )}
+            {joinedDate && (
+              <span className="profile-tag">
+                <Calendar size={14} />
+                На GitHub с {joinedDate}
+              </span>
+            )}
+          </div>
+        )}
+
+        {(websiteUrl || twitterUrl || user.email) && (
+          <div className="profile-links">
+            {websiteUrl && (
+              <a className="profile-link" href={websiteUrl} target="_blank" rel="noreferrer">
+                <LinkIcon size={14} />
+                Сайт
+              </a>
+            )}
+            {twitterUrl && (
+              <a className="profile-link" href={twitterUrl} target="_blank" rel="noreferrer">
+                X / Twitter
+              </a>
+            )}
+            {user.email && (
+              <a className="profile-link" href={`mailto:${user.email}`}>
+                <Mail size={14} />
+                Email
+              </a>
+            )}
+          </div>
+        )}
+      </Card>
 
       <div className="stats">
         <div className="stat">
           <strong>{user.public_repos}</strong>
-          <span>РЕПО</span>
+          <span>Репозитории</span>
         </div>
         <div className="stat">
           <strong>{user.followers}</strong>
-          <span>ПОДПИСЧИКИ</span>
+          <span>Подписчики</span>
         </div>
         <div className="stat">
           <strong>{user.following}</strong>
-          <span>ПОДПИСКИ</span>
+          <span>Подписки</span>
         </div>
+        {typeof user.public_gists === 'number' && (
+          <div className="stat">
+            <strong>{user.public_gists}</strong>
+            <span>Gists</span>
+          </div>
+        )}
       </div>
 
+      <Card title="Недавние репозитории" icon={Folder}>
+        {recentRepos.length === 0 ? (
+          <p className="meta">Репозитории не найдены</p>
+        ) : (
+          <div className="repo-list">
+            {recentRepos.map((repo) => (
+              <a
+                key={repo.id}
+                className="repo-row"
+                href={repo.html_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="repo-name">{repo.name}</span>
+                {repo.description && (
+                  <span className="repo-description">{repo.description}</span>
+                )}
+                <span className="repo-meta">
+                  {repo.language && <span>{repo.language}</span>}
+                  {typeof repo.stargazers_count === 'number' && (
+                    <span>
+                      <Star size={12} />
+                      {repo.stargazers_count}
+                    </span>
+                  )}
+                  <span>{formatRelativeTime(repo.updated_at)}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
+      </Card>
+
       <section className="settings">
+        <h2 className="section-title">Настройки</h2>
         <label className="setting-row">
           <span className="setting-label">
             <Palette size={18} />
