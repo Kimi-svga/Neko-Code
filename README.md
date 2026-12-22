@@ -39,7 +39,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 |---|---|
 | 🍱 **Bento Dashboard** | Modular grid: repository, PRs, issues, commits, agent status, CI. Add and remove modules freely. |
 | ⌨️ **Command Line** | `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal` — everything through one input. |
-| 💻 **Code Editor** | Monaco Editor with syntax highlighting and language switching (JS, PY, TS, HTML, CSS). |
+| 💻 **Code Editor** | Monaco Editor with repo/file switching, many programming languages and file icons. |
 | 🌿 **Git Operations** | Commit history, commit creation, push/pull (demo + real GitHub API in progress). |
 | 🐙 **GitHub Integration** | GitHub OAuth (in development), repositories, PRs, issues. |
 | 🎨 **Themes** | Catppuccin, Tokyo Night, Nord, Gruvbox, One Dark, Dracula and Monokai. |

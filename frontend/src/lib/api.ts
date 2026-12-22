@@ -63,6 +63,27 @@ export type GitHubIssue = {
   pull_request?: unknown
 }
 
+export type RepoFile = {
+  path: string
+  type: string
+  sha: string
+  size?: number
+}
+
+export type FileContent = {
+  path: string
+  sha: string
+  content: string
+  size?: number
+  html_url?: string
+}
+
+export type FileUpdateResponse = {
+  content: {
+    sha: string
+  }
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,

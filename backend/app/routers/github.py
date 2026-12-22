@@ -2,10 +2,18 @@ from collections.abc import AsyncIterator
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
 
 from app.services.github_client import GitHubClient
 
 router = APIRouter(prefix="/api/github", tags=["github"])
+
+
+class FileUpdateRequest(BaseModel):
+    content: str
+    message: str
+    sha: str
+    branch: str
 
 
 async def get_github_client(request: Request) -> AsyncIterator[GitHubClient]:
@@ -62,3 +70,49 @@ async def get_issues(
     client: GitHubClient = Depends(get_github_client),
 ):
     return await client.get_issues(owner, repo)
+
+
+@router.get("/repos/{owner}/{repo}/tree")
+async def get_repo_tree(
+    owner: str,
+    repo: str,
+    branch: str,
+    client: GitHubClient = Depends(get_github_client),
+):
+    try:
+        return await client.get_repo_tree(owner, repo, branch)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/repos/{owner}/{repo}/contents/{path:path}")
+async def get_file_content(
+    owner: str,
+    repo: str,
+    path: str,
+    ref: str,
+    client: GitHubClient = Depends(get_github_client),
+):
+    try:
+        return await client.get_file_content(owner, repo, path, ref)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.put("/repos/{owner}/{repo}/contents/{path:path}")
+async def update_file_content(
+    owner: str,
+    repo: str,
+    path: str,
+    payload: FileUpdateRequest,
+    client: GitHubClient = Depends(get_github_client),
+):
+    return await client.update_file_content(
+        owner,
+        repo,
+        path,
+        payload.content,
+        payload.message,
+        payload.sha,
+        payload.branch,
+    )
