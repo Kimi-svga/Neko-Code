@@ -69,4 +69,21 @@ describe('App', () => {
 
     expect(screen.getByLabelText('Командная строка')).toHaveValue('Push ')
   })
+
+  it('provides GitHub OAuth login links', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(screen.getByRole('link', { name: 'Войти с GitHub' })).toHaveAttribute(
+      'href',
+      '/auth/github',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Профиль' }))
+
+    expect(screen.getByRole('link', { name: 'Войти с GitHub' })).toHaveAttribute(
+      'href',
+      '/auth/github',
+    )
+  })
 })

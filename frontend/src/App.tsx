@@ -8,7 +8,6 @@ import {
   Code,
   GitBranch,
   GitCommit,
-  GitFork,
   GitPullRequest,
   LayoutGrid,
   List,
@@ -23,6 +22,8 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+
+import { GitHubIcon, GitHubLoginButton } from './components/github'
 
 const tabs = [
   { id: 'dashboard', label: 'Дашборд', icon: LayoutGrid },
@@ -123,6 +124,7 @@ function Dashboard({ onOpenProfile }: { onOpenProfile: () => void }) {
           >
             <Plus size={20} />
           </button>
+          <GitHubLoginButton />
           <button
             type="button"
             className="icon-button"
@@ -251,6 +253,7 @@ function Profile({
     <div className="screen">
       <header className="page-header">
         <h1>Профиль</h1>
+        <GitHubLoginButton />
       </header>
 
       <section className="profile-identity">
@@ -323,7 +326,7 @@ function Profile({
           rel="noreferrer"
         >
           <span className="setting-label">
-            <GitFork size={18} />
+            <GitHubIcon size={18} />
             GitHub
           </span>
           <span className="muted">@Kimi-svga</span>

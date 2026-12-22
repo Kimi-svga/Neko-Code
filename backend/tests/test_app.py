@@ -31,6 +31,13 @@ def test_auth_me_without_session(client):
     assert response.json() == {'authenticated': False}
 
 
+def test_github_login_redirects_to_github(client):
+    response = client.get('/auth/github', follow_redirects=False)
+
+    assert response.status_code in {302, 307}
+    assert response.headers['location'].startswith('https://github.com/login/oauth/authorize')
+
+
 def test_github_requires_authentication(client):
     response = client.get('/api/github/repos')
 
