@@ -41,7 +41,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 🌿 **Git Operations** | Commit history, file update commits with custom messages, and pull request creation. |
 | 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
 | 🎨 **Themes** | Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
-| 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor settings sheet. Content stays opaque with borders. |
+| 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor sheets. Content stays opaque with stronger borders. |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
