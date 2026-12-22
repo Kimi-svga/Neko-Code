@@ -151,3 +151,19 @@ def test_github_file_endpoints(client):
             'main',
         ),
     ]
+
+
+def test_github_branches_endpoint(client):
+    class FakeGitHubClient:
+        async def get_repo_branches(self, owner, repo):
+            return [{'name': 'main'}, {'name': 'feature'}]
+
+    async def override_github_client():
+        yield FakeGitHubClient()
+
+    app.dependency_overrides[get_github_client] = override_github_client
+
+    response = client.get('/api/github/repos/Kimi-svga/Neko-Code/branches')
+
+    assert response.status_code == 200
+    assert response.json() == [{'name': 'main'}, {'name': 'feature'}]

@@ -58,6 +58,11 @@ class GitHubClient:
             raise ValueError("Repository tree is too large")
         return [entry for entry in data.get("tree", []) if entry.get("type") == "blob"]
 
+    async def get_repo_branches(self, owner: str, repo: str) -> list[dict[str, Any]]:
+        r = await self._client.get(f"/repos/{owner}/{repo}/branches", params={"per_page": 100})
+        r.raise_for_status()
+        return r.json()
+
     async def get_file_content(self, owner: str, repo: str, path: str, ref: str) -> dict[str, Any]:
         r = await self._client.get(
             f"/repos/{owner}/{repo}/contents/{quote(path, safe='/')}",

@@ -72,6 +72,15 @@ async def get_issues(
     return await client.get_issues(owner, repo)
 
 
+@router.get("/repos/{owner}/{repo}/branches")
+async def get_repo_branches(
+    owner: str,
+    repo: str,
+    client: GitHubClient = Depends(get_github_client),
+):
+    return await client.get_repo_branches(owner, repo)
+
+
 @router.get("/repos/{owner}/{repo}/tree")
 async def get_repo_tree(
     owner: str,

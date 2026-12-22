@@ -1,14 +1,14 @@
 import Editor from '@monaco-editor/react'
-import { GitBranch, RefreshCw } from 'lucide-react'
-
-import '../lib/monaco'
+import { Folder, GitBranch, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import '../lib/monaco'
 import {
   apiFetch,
   type AuthMe,
   type FileContent,
   type FileUpdateResponse,
+  type GitHubBranch,
   type RepoFile,
   type Repository,
 } from '../lib/api'
@@ -42,6 +42,8 @@ export default function EditorPage({
   const [fileSha, setFileSha] = useState('')
   const [language, setLanguage] = useState('plaintext')
   const [fileSearch, setFileSearch] = useState('')
+  const [branches, setBranches] = useState<string[]>([])
+  const [branchSelection, setBranchSelection] = useState<{ repo: string; branch: string } | null>(null)
   const [loadingFiles, setLoadingFiles] = useState(false)
   const [loadingFile, setLoadingFile] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -49,8 +51,13 @@ export default function EditorPage({
   const [editorError, setEditorError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
 
+  const selectedBranch =
+    selectedRepo && branchSelection?.repo === selectedRepo.full_name
+      ? branchSelection.branch
+      : selectedRepo?.default_branch ?? ''
+
   const openFile = useCallback(
-    async (file: RepoFile) => {
+    async (file: RepoFile, branch: string) => {
       if (!selectedRepo) return
 
       setLoadingFile(true)
@@ -59,7 +66,7 @@ export default function EditorPage({
 
       try {
         const data = await apiFetch<FileContent>(
-          `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/contents/${encodePath(file.path)}?ref=${encodeURIComponent(selectedRepo.default_branch)}`,
+          `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/contents/${encodePath(file.path)}?ref=${encodeURIComponent(branch)}`,
         )
         setSelectedFile(file)
         setFileContent(data.content)
@@ -75,33 +82,45 @@ export default function EditorPage({
     [selectedRepo],
   )
 
-  const loadFiles = useCallback(async () => {
-    if (!selectedRepo) return
+  const loadFiles = useCallback(
+    async (repo: Repository, branch: string) => {
+      setLoadingFiles(true)
+      setEditorError(null)
+      setFiles([])
+      setSelectedFile(null)
+      setFileContent('')
+      setFileSha('')
+      setDirty(false)
 
-    setLoadingFiles(true)
-    setEditorError(null)
-    setFiles([])
-    setSelectedFile(null)
-    setFileContent('')
-    setFileSha('')
-    setDirty(false)
-
-    try {
-      const data = await apiFetch<RepoFile[]>(
-        `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/tree?branch=${encodeURIComponent(selectedRepo.default_branch)}`,
-      )
-      setFiles(data)
-      if (data.length > 0) await openFile(data[0])
-    } catch (err) {
-      setEditorError(err instanceof Error ? err.message : 'Не удалось загрузить файлы')
-    } finally {
-      setLoadingFiles(false)
-    }
-  }, [selectedRepo, openFile])
+      try {
+        const [branchData, treeData] = await Promise.all([
+          apiFetch<GitHubBranch[]>(`/api/github/repos/${repo.owner.login}/${repo.name}/branches`),
+          apiFetch<RepoFile[]>(
+            `/api/github/repos/${repo.owner.login}/${repo.name}/tree?branch=${encodeURIComponent(branch)}`,
+          ),
+        ])
+        setBranches(branchData.map((item) => item.name))
+        setBranchSelection({ repo: repo.full_name, branch })
+        setFiles(treeData)
+        if (treeData.length > 0) await openFile(treeData[0], branch)
+      } catch (err) {
+        setEditorError(err instanceof Error ? err.message : 'Не удалось загрузить файлы')
+      } finally {
+        setLoadingFiles(false)
+      }
+    },
+    [openFile],
+  )
 
   useEffect(() => {
-    void loadFiles()
-  }, [loadFiles])
+    if (selectedRepo) void loadFiles(selectedRepo, selectedRepo.default_branch)
+  }, [selectedRepo, loadFiles])
+
+  const changeBranch = (branch: string) => {
+    if (!selectedRepo) return
+    setBranchSelection({ repo: selectedRepo.full_name, branch })
+    void loadFiles(selectedRepo, branch)
+  }
 
   const saveFile = async () => {
     if (!selectedRepo || !selectedFile) return
@@ -120,7 +139,7 @@ export default function EditorPage({
             content: fileContent,
             message: `Update ${selectedFile.path}`,
             sha: fileSha,
-            branch: selectedRepo.default_branch,
+            branch: selectedBranch,
           }),
         },
       )
@@ -166,14 +185,14 @@ export default function EditorPage({
           type="button"
           className="icon-button"
           aria-label="Обновить файлы"
-          onClick={() => void loadFiles()}
+          onClick={() => void loadFiles(selectedRepo, selectedBranch)}
         >
           <RefreshCw size={20} />
         </button>
       </header>
 
       <label className="repo-picker">
-        <GitBranch size={16} />
+        <Folder size={16} />
         <select
           aria-label="Репозиторий"
           value={selectedRepo.full_name}
@@ -190,7 +209,25 @@ export default function EditorPage({
         </select>
       </label>
 
-      {editorError && <ErrorCard message={editorError} onRetry={() => void loadFiles()} />}
+      <label className="repo-picker">
+        <GitBranch size={16} />
+        <select
+          aria-label="Ветка"
+          value={selectedBranch}
+          onChange={(event) => changeBranch(event.target.value)}
+        >
+          {!branches.includes(selectedBranch) && (
+            <option value={selectedBranch}>{selectedBranch}</option>
+          )}
+          {branches.map((branch) => (
+            <option key={branch} value={branch}>
+              {branch}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {editorError && <ErrorCard message={editorError} onRetry={() => void loadFiles(selectedRepo, selectedBranch)} />}
 
       <div className="editor-layout">
         <aside className="file-sidebar">
@@ -214,7 +251,7 @@ export default function EditorPage({
                     key={file.path}
                     type="button"
                     className={selectedFile?.path === file.path ? 'file-item active' : 'file-item'}
-                    onClick={() => void openFile(file)}
+                    onClick={() => void openFile(file, selectedBranch)}
                   >
                     <Icon size={16} />
                     <span>{file.path}</span>
