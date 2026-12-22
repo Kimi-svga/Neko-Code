@@ -843,6 +843,48 @@ a:focus-visible {
   min-width: 0;
 }
 
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+
+.files-browser {
+  display: grid;
+  gap: 12px;
+}
+
+.files-browser-list {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.files-browser-list .file-item {
+  padding: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+}
+
+.editor-panel.editor-panel-full {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.editor-full-code {
+  flex: 1;
+  height: calc(100vh - 320px);
+  min-height: 320px;
+}
+
+.editor-bottom.inline {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+
 .editor-toolbar {
   display: flex;
   align-items: center;

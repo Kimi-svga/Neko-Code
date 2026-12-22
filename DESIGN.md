@@ -64,3 +64,4 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Quick actions: two columns on small screens, four from 480px.
 - Card titles use sentence case; no uppercase eyebrow labels.
 - Hidden cards are stored in `localStorage` under `neko-hidden-cards` and can be restored.
+- Files flow: file list → full-screen view/edit; no sidebar inside the editor and tabs stay visible while loading.

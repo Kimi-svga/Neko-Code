@@ -37,7 +37,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 🍱 **Bento Dashboard** | Responsive real repositories, latest commit, PR/issues counts, quick actions. Hide and restore modules freely. |
 | 👤 **Profile** | GitHub bio, company/location/links, stats, recent repositories, and appearance settings. |
 | ⌨️ **Command Palette** | Bottom sheet with Git commands: `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal`. |
-| 💻 **Code Editor** | Monaco Editor with repo/file/branch switching, multi-tab editing, Quick Open, QuickTools, local draft recovery, editor settings, commit diff preview, create PR, many programming languages, file icons, and GitHub API saves. |
+| 💻 **Code Editor** | Files browser with full-screen view/edit mode, stable tabs, repo/file/branch switching, Quick Open, QuickTools, local draft recovery, editor settings, commit diff preview, create PR, many programming languages, file icons, and GitHub API saves. |
 | 🌿 **Git Operations** | Commit history, file update commits with custom messages, and pull request creation. |
 | 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
 | 🎨 **Themes** | Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
