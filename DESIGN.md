@@ -1,4 +1,4 @@
-# Neko Code Design System
+# NekoDev Design System
 
 ## Philosophy
 

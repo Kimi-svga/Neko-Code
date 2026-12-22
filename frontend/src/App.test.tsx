@@ -123,7 +123,7 @@ describe('App', () => {
   it('renders real GitHub data', async () => {
     render(<App />)
 
-    expect(screen.getByText('Neko Code')).toBeInTheDocument()
+    expect(screen.getByText('NekoDev')).toBeInTheDocument()
     expect(
       screen.getByPlaceholderText('commit, push, review, terminal...'),
     ).toBeInTheDocument()
