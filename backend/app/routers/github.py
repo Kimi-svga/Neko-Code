@@ -32,6 +32,12 @@ async def get_github_client(request: Request) -> AsyncIterator[GitHubClient]:
     try:
         yield client
     except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 401:
+            request.session.clear()
+            raise HTTPException(
+                status_code=401,
+                detail="GitHub authentication failed. Please login again.",
+            ) from exc
         raise HTTPException(
             status_code=exc.response.status_code,
             detail="GitHub API request failed",
