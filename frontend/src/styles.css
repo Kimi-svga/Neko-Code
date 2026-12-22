@@ -1101,6 +1101,90 @@ a:focus-visible {
   background: var(--surface-2);
 }
 
+.commit-sheet {
+  max-height: 70vh;
+}
+
+.commit-form {
+  display: grid;
+  gap: 12px;
+}
+
+.sheet-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sheet-field input,
+.sheet-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  outline: 0;
+}
+
+.sheet-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.diff-preview {
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 4px;
+  padding: 2px 4px;
+  white-space: pre-wrap;
+}
+
+.diff-line code {
+  font-family: inherit;
+}
+
+.diff-line.added {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.diff-line.removed {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.text-button.primary {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.quick-open-list {
+  max-height: 50vh;
+  margin-top: 8px;
+  overflow: auto;
+}
+
 @media (pointer: coarse) {
   .icon-button.small {
     width: 44px;

@@ -167,3 +167,41 @@ def test_github_branches_endpoint(client):
 
     assert response.status_code == 200
     assert response.json() == [{'name': 'main'}, {'name': 'feature'}]
+
+
+def test_github_create_pull_request(client):
+    calls = []
+
+    class FakeGitHubClient:
+        async def create_pull_request(self, owner, repo, title, head, base, body):
+            calls.append(('create_pull', owner, repo, title, head, base, body))
+            return {'number': 42, 'html_url': 'https://github.com/Kimi-svga/Neko-Code/pull/42'}
+
+    async def override_github_client():
+        yield FakeGitHubClient()
+
+    app.dependency_overrides[get_github_client] = override_github_client
+
+    response = client.post(
+        '/api/github/repos/Kimi-svga/Neko-Code/pulls',
+        json={
+            'title': 'feat: major update',
+            'head': 'feature',
+            'base': 'main',
+            'body': 'Description',
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()['number'] == 42
+    assert calls == [
+        (
+            'create_pull',
+            'Kimi-svga',
+            'Neko-Code',
+            'feat: major update',
+            'feature',
+            'main',
+            'Description',
+        )
+    ]

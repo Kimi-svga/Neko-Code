@@ -47,6 +47,26 @@ class GitHubClient:
         r.raise_for_status()
         return r.json()
 
+    async def create_pull_request(
+        self,
+        owner: str,
+        repo: str,
+        title: str,
+        head: str,
+        base: str,
+        body: str | None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "title": title,
+            "head": head,
+            "base": base,
+        }
+        if body is not None:
+            payload["body"] = body
+        r = await self._client.post(f"/repos/{owner}/{repo}/pulls", json=payload)
+        r.raise_for_status()
+        return r.json()
+
     async def get_repo_tree(self, owner: str, repo: str, branch: str) -> list[dict[str, Any]]:
         r = await self._client.get(
             f"/repos/{owner}/{repo}/git/trees/{quote(branch, safe='')}",

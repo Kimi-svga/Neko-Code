@@ -1,5 +1,5 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
-import { Folder, GitBranch, RefreshCw, SlidersHorizontal, X } from 'lucide-react'
+import { Folder, FolderOpen, GitBranch, RefreshCw, SlidersHorizontal, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import '../lib/monaco'
@@ -9,6 +9,7 @@ import {
   type FileContent,
   type FileUpdateResponse,
   type GitHubBranch,
+  type PullRequest,
   type RepoFile,
   type Repository,
 } from '../lib/api'
@@ -24,7 +25,10 @@ import {
   type EditorSettings,
   type QuickToolAction,
 } from '../lib/editorSettings'
+import { CommitSheet } from './CommitSheet'
+import { CreatePrSheet, type CreatePrPayload } from './CreatePrSheet'
 import { EditorSettingsSheet } from './EditorSettings'
+import { QuickOpen } from './QuickOpen'
 import { QuickTools } from './QuickTools'
 import { ErrorCard, LoginPanel, StatusCard } from './States'
 
@@ -76,6 +80,10 @@ export default function EditorPage({
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
   const [settings, setSettings] = useState<EditorSettings>(() => loadEditorSettings())
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [commitOpen, setCommitOpen] = useState(false)
+  const [createPrOpen, setCreatePrOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
+  const [creatingPr, setCreatingPr] = useState(false)
   const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 })
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
   const fileCache = useRef<Record<string, CachedFile>>({})
@@ -179,13 +187,24 @@ export default function EditorPage({
     if (selectedRepo) void loadFiles(selectedRepo, selectedRepo.default_branch)
   }, [selectedRepo, loadFiles])
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'p') {
+        event.preventDefault()
+        setQuickOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
   const changeBranch = (branch: string) => {
     if (!selectedRepo) return
     setBranchSelection({ repo: selectedRepo.full_name, branch })
     void loadFiles(selectedRepo, branch)
   }
 
-  const saveFile = async () => {
+  const commitFile = async (message: string) => {
     if (!selectedRepo || !activeFile) return
 
     setSaving(true)
@@ -200,7 +219,7 @@ export default function EditorPage({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             content: fileContent,
-            message: `Update ${activeFile.path}`,
+            message,
             sha: fileSha,
             branch: selectedBranch,
           }),
@@ -214,11 +233,37 @@ export default function EditorPage({
         content: fileContent,
         sha: response.content.sha,
       }
-      setSavedMessage('Сохранено')
+      setCommitOpen(false)
+      setSavedMessage('Committed')
     } catch (err) {
       setEditorError(err instanceof Error ? err.message : 'Не удалось сохранить файл')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const createPr = async (payload: CreatePrPayload) => {
+    if (!selectedRepo) return
+
+    setCreatingPr(true)
+    setEditorError(null)
+    setSavedMessage(null)
+
+    try {
+      const pr = await apiFetch<PullRequest>(
+        `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/pulls`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+      )
+      setCreatePrOpen(false)
+      setSavedMessage(`PR #${pr.number} создан`)
+    } catch (err) {
+      setEditorError(err instanceof Error ? err.message : 'Не удалось создать PR')
+    } finally {
+      setCreatingPr(false)
     }
   }
 
@@ -277,7 +322,22 @@ export default function EditorPage({
     const editor = editorRef.current
     if (!editor) return
     editor.focus()
-    const actionId = action === 'format' ? 'editor.action.formatDocument' : 'editor.action.startFind'
+
+    if (action === 'undo') {
+      editor.getModel()?.undo()
+      return
+    }
+    if (action === 'redo') {
+      editor.getModel()?.redo()
+      return
+    }
+
+    const actionId =
+      action === 'format'
+        ? 'editor.action.formatDocument'
+        : action === 'find'
+          ? 'editor.action.startFind'
+          : 'editor.action.gotoLine'
     const editorAction = editor.getAction(actionId)
     if (editorAction) void editorAction.run()
   }
@@ -312,6 +372,14 @@ export default function EditorPage({
       <header className="page-header">
         <h1>Код</h1>
         <div className="editor-header-actions">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Quick Open"
+            onClick={() => setQuickOpen(true)}
+          >
+            <FolderOpen size={20} />
+          </button>
           <button
             type="button"
             className="icon-button"
@@ -496,10 +564,20 @@ export default function EditorPage({
                     type="button"
                     className="text-button"
                     disabled={saving || !dirty}
-                    onClick={() => void saveFile()}
+                    onClick={() => setCommitOpen(true)}
                   >
-                    {saving ? 'Сохранение...' : 'Сохранить'}
+                    Commit
                   </button>
+                  {selectedBranch !== selectedRepo.default_branch && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={creatingPr}
+                      onClick={() => setCreatePrOpen(true)}
+                    >
+                      Create PR
+                    </button>
+                  )}
                   {dirty && (
                     <button type="button" className="text-button" disabled={saving} onClick={discardChanges}>
                       Отменить
@@ -519,6 +597,33 @@ export default function EditorPage({
         settings={settings}
         onChange={updateSettings}
         onClose={() => setSettingsOpen(false)}
+      />
+      <CommitSheet
+        open={commitOpen}
+        filePath={activeFile?.path ?? ''}
+        branch={selectedBranch}
+        before={savedContent}
+        after={fileContent}
+        saving={saving}
+        onClose={() => setCommitOpen(false)}
+        onCommit={(message) => void commitFile(message)}
+      />
+      <CreatePrSheet
+        open={createPrOpen}
+        branch={selectedBranch}
+        baseBranch={selectedRepo.default_branch}
+        saving={creatingPr}
+        onClose={() => setCreatePrOpen(false)}
+        onCreate={(payload) => void createPr(payload)}
+      />
+      <QuickOpen
+        open={quickOpen}
+        files={files}
+        onClose={() => setQuickOpen(false)}
+        onSelect={(file) => {
+          setQuickOpen(false)
+          void openFile(selectedRepo, file, selectedBranch)
+        }}
       />
     </div>
   )
