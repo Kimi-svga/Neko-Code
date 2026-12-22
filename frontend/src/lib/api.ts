@@ -18,9 +18,18 @@ export type GitHubUser = {
   name: string | null
   avatar_url: string
   public_repos: number
+  public_gists?: number
   followers: number
   following: number
   html_url: string
+  bio?: string | null
+  blog?: string | null
+  location?: string | null
+  email?: string | null
+  company?: string | null
+  twitter_username?: string | null
+  created_at?: string
+  updated_at?: string
 }
 
 export type Repository = {
@@ -33,6 +42,10 @@ export type Repository = {
   default_branch: string
   updated_at: string
   html_url: string
+  description?: string | null
+  language?: string | null
+  stargazers_count?: number
+  forks_count?: number
 }
 
 export type GitHubCommit = {
