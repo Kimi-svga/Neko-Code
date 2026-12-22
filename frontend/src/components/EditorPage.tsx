@@ -1,6 +1,6 @@
-import Editor from '@monaco-editor/react'
-import { Folder, GitBranch, RefreshCw } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import Editor, { type OnMount } from '@monaco-editor/react'
+import { Folder, GitBranch, RefreshCw, SlidersHorizontal, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import '../lib/monaco'
 import {
@@ -13,6 +13,19 @@ import {
   type Repository,
 } from '../lib/api'
 import { encodePath, getFileIcon, getLanguageFromPath, languageOptions } from '../lib/editor'
+import {
+  clearEditorDraft,
+  editorDraftKey,
+  loadEditorDraft,
+  loadEditorSettings,
+  saveEditorDraft,
+  saveEditorSettings,
+  quickToolItems,
+  type EditorSettings,
+  type QuickToolAction,
+} from '../lib/editorSettings'
+import { EditorSettingsSheet } from './EditorSettings'
+import { QuickTools } from './QuickTools'
 import { ErrorCard, LoginPanel, StatusCard } from './States'
 
 type EditorPageProps = {
@@ -26,6 +39,15 @@ type EditorPageProps = {
   onRetry: () => void
 }
 
+type CachedFile = {
+  content: string
+  sha: string
+}
+
+function fileCacheKey(repo: Repository, branch: string, path: string): string {
+  return `${repo.full_name}:${branch}:${path}`
+}
+
 export default function EditorPage({
   auth,
   repos,
@@ -37,8 +59,10 @@ export default function EditorPage({
   onRetry,
 }: EditorPageProps) {
   const [files, setFiles] = useState<RepoFile[]>([])
-  const [selectedFile, setSelectedFile] = useState<RepoFile | null>(null)
+  const [openFiles, setOpenFiles] = useState<RepoFile[]>([])
+  const [activeFilePath, setActiveFilePath] = useState<string | null>(null)
   const [fileContent, setFileContent] = useState('')
+  const [savedContent, setSavedContent] = useState('')
   const [fileSha, setFileSha] = useState('')
   const [language, setLanguage] = useState('plaintext')
   const [fileSearch, setFileSearch] = useState('')
@@ -50,36 +74,67 @@ export default function EditorPage({
   const [dirty, setDirty] = useState(false)
   const [editorError, setEditorError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
+  const [settings, setSettings] = useState<EditorSettings>(() => loadEditorSettings())
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [cursorPosition, setCursorPosition] = useState({ line: 1, column: 1 })
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
+  const fileCache = useRef<Record<string, CachedFile>>({})
 
   const selectedBranch =
     selectedRepo && branchSelection?.repo === selectedRepo.full_name
       ? branchSelection.branch
       : selectedRepo?.default_branch ?? ''
 
-  const openFile = useCallback(
-    async (file: RepoFile, branch: string) => {
-      if (!selectedRepo) return
+  const activeFile = openFiles.find((file) => file.path === activeFilePath) ?? null
 
+  const openFile = useCallback(
+    async (repo: Repository, file: RepoFile, branch: string) => {
       setLoadingFile(true)
       setEditorError(null)
       setSavedMessage(null)
 
+      const cacheKey = fileCacheKey(repo, branch, file.path)
+      const draftKey = editorDraftKey(repo.full_name, branch, file.path)
+
       try {
-        const data = await apiFetch<FileContent>(
-          `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/contents/${encodePath(file.path)}?ref=${encodeURIComponent(branch)}`,
+        const cached = fileCache.current[cacheKey]
+        let data: CachedFile
+        if (cached) {
+          data = cached
+        } else {
+          const content = await apiFetch<FileContent>(
+            `/api/github/repos/${repo.owner.login}/${repo.name}/contents/${encodePath(file.path)}?ref=${encodeURIComponent(branch)}`,
+          )
+          data = { content: content.content, sha: content.sha }
+          fileCache.current[cacheKey] = data
+        }
+
+        setOpenFiles((current) =>
+          current.some((item) => item.path === file.path) ? current : [...current, file],
         )
-        setSelectedFile(file)
-        setFileContent(data.content)
+        setActiveFilePath(file.path)
+        setCursorPosition({ line: 1, column: 1 })
         setFileSha(data.sha)
+        setSavedContent(data.content)
         setLanguage(getLanguageFromPath(file.path))
-        setDirty(false)
+
+        const draft = loadEditorDraft(draftKey)
+        if (draft !== null && draft !== data.content) {
+          setFileContent(draft)
+          setDirty(true)
+          setSavedMessage('Черновик восстановлен')
+        } else {
+          if (draft !== null) clearEditorDraft(draftKey)
+          setFileContent(data.content)
+          setDirty(false)
+        }
       } catch (err) {
         setEditorError(err instanceof Error ? err.message : 'Не удалось открыть файл')
       } finally {
         setLoadingFile(false)
       }
     },
-    [selectedRepo],
+    [],
   )
 
   const loadFiles = useCallback(
@@ -87,10 +142,18 @@ export default function EditorPage({
       setLoadingFiles(true)
       setEditorError(null)
       setFiles([])
-      setSelectedFile(null)
+      setOpenFiles([])
+      setActiveFilePath(null)
       setFileContent('')
+      setSavedContent('')
       setFileSha('')
       setDirty(false)
+      setCursorPosition({ line: 1, column: 1 })
+
+      const cachePrefix = `${repo.full_name}:${branch}:`
+      Object.keys(fileCache.current).forEach((key) => {
+        if (key.startsWith(cachePrefix)) delete fileCache.current[key]
+      })
 
       try {
         const [branchData, treeData] = await Promise.all([
@@ -102,7 +165,7 @@ export default function EditorPage({
         setBranches(branchData.map((item) => item.name))
         setBranchSelection({ repo: repo.full_name, branch })
         setFiles(treeData)
-        if (treeData.length > 0) await openFile(treeData[0], branch)
+        if (treeData.length > 0) await openFile(repo, treeData[0], branch)
       } catch (err) {
         setEditorError(err instanceof Error ? err.message : 'Не удалось загрузить файлы')
       } finally {
@@ -123,7 +186,7 @@ export default function EditorPage({
   }
 
   const saveFile = async () => {
-    if (!selectedRepo || !selectedFile) return
+    if (!selectedRepo || !activeFile) return
 
     setSaving(true)
     setEditorError(null)
@@ -131,26 +194,92 @@ export default function EditorPage({
 
     try {
       const response = await apiFetch<FileUpdateResponse>(
-        `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/contents/${encodePath(selectedFile.path)}`,
+        `/api/github/repos/${selectedRepo.owner.login}/${selectedRepo.name}/contents/${encodePath(activeFile.path)}`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             content: fileContent,
-            message: `Update ${selectedFile.path}`,
+            message: `Update ${activeFile.path}`,
             sha: fileSha,
             branch: selectedBranch,
           }),
         },
       )
       setFileSha(response.content.sha)
+      setSavedContent(fileContent)
       setDirty(false)
+      clearEditorDraft(editorDraftKey(selectedRepo.full_name, selectedBranch, activeFile.path))
+      fileCache.current[fileCacheKey(selectedRepo, selectedBranch, activeFile.path)] = {
+        content: fileContent,
+        sha: response.content.sha,
+      }
       setSavedMessage('Сохранено')
     } catch (err) {
       setEditorError(err instanceof Error ? err.message : 'Не удалось сохранить файл')
     } finally {
       setSaving(false)
     }
+  }
+
+  const discardChanges = () => {
+    if (!selectedRepo || !activeFile) return
+    setFileContent(savedContent)
+    setDirty(false)
+    clearEditorDraft(editorDraftKey(selectedRepo.full_name, selectedBranch, activeFile.path))
+    setSavedMessage('Изменения отброшены')
+  }
+
+  const closeFile = (path: string) => {
+    if (!selectedRepo) return
+    const index = openFiles.findIndex((file) => file.path === path)
+    const next = openFiles.filter((file) => file.path !== path)
+    setOpenFiles(next)
+
+    if (activeFilePath === path) {
+      const neighbor = next[Math.min(index, next.length - 1)] ?? null
+      if (neighbor) {
+        void openFile(selectedRepo, neighbor, selectedBranch)
+      } else {
+        setActiveFilePath(null)
+        setFileContent('')
+        setSavedContent('')
+        setFileSha('')
+        setDirty(false)
+      }
+    }
+  }
+
+  const updateSettings = (next: EditorSettings) => {
+    setSettings(next)
+    saveEditorSettings(next)
+  }
+
+  const handleEditorMount: OnMount = (editor) => {
+    editorRef.current = editor
+    const position = editor.getPosition()
+    if (position) setCursorPosition({ line: position.lineNumber, column: position.column })
+    editor.onDidChangeCursorPosition((event) => {
+      setCursorPosition({ line: event.position.lineNumber, column: event.position.column })
+    })
+  }
+
+  const insertText = (text: string) => {
+    const editor = editorRef.current
+    if (!editor) return
+    const selection = editor.getSelection()
+    if (!selection) return
+    editor.focus()
+    editor.executeEdits('quicktools', [{ range: selection, text, forceMoveMarkers: true }])
+  }
+
+  const runEditorAction = (action: QuickToolAction) => {
+    const editor = editorRef.current
+    if (!editor) return
+    editor.focus()
+    const actionId = action === 'format' ? 'editor.action.formatDocument' : 'editor.action.startFind'
+    const editorAction = editor.getAction(actionId)
+    if (editorAction) void editorAction.run()
   }
 
   if (loading && !auth) {
@@ -176,19 +305,30 @@ export default function EditorPage({
   const filteredFiles = files.filter((file) =>
     file.path.toLowerCase().includes(fileSearch.toLowerCase()),
   )
+  const visibleQuickTools = quickToolItems.filter((item) => settings.quickToolsItems.includes(item.id))
 
   return (
     <div className="screen editor-screen">
       <header className="page-header">
         <h1>Код</h1>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Обновить файлы"
-          onClick={() => void loadFiles(selectedRepo, selectedBranch)}
-        >
-          <RefreshCw size={20} />
-        </button>
+        <div className="editor-header-actions">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Настройки редактора"
+            onClick={() => setSettingsOpen(true)}
+          >
+            <SlidersHorizontal size={20} />
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Обновить файлы"
+            onClick={() => void loadFiles(selectedRepo, selectedBranch)}
+          >
+            <RefreshCw size={20} />
+          </button>
+        </div>
       </header>
 
       <label className="repo-picker">
@@ -250,8 +390,8 @@ export default function EditorPage({
                   <button
                     key={file.path}
                     type="button"
-                    className={selectedFile?.path === file.path ? 'file-item active' : 'file-item'}
-                    onClick={() => void openFile(file, selectedBranch)}
+                    className={activeFilePath === file.path ? 'file-item active' : 'file-item'}
+                    onClick={() => void openFile(selectedRepo, file, selectedBranch)}
                   >
                     <Icon size={16} />
                     <span>{file.path}</span>
@@ -265,49 +405,107 @@ export default function EditorPage({
         <section className="editor-panel">
           {loadingFile ? (
             <StatusCard>Загрузка файла...</StatusCard>
-          ) : selectedFile ? (
+          ) : activeFile ? (
             <>
+              {openFiles.length > 0 && (
+                <div className="editor-tabs" role="tablist" aria-label="Открытые файлы">
+                  {openFiles.map((file) => {
+                    const Icon = getFileIcon(file.path)
+                    const name = file.path.split('/').pop() ?? file.path
+                    const active = file.path === activeFilePath
+                    return (
+                      <div key={file.path} className={active ? 'editor-tab active' : 'editor-tab'}>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className="editor-tab-main"
+                          onClick={() => void openFile(selectedRepo, file, selectedBranch)}
+                        >
+                          <Icon size={14} />
+                          <span>{name}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="editor-tab-close"
+                          aria-label={`Закрыть ${file.path}`}
+                          onClick={() => closeFile(file.path)}
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
               <div className="editor-toolbar">
-                <span className="file-name">{selectedFile.path}</span>
+                <span className="file-name">{activeFile.path}</span>
                 {dirty && <span className="meta">Unsaved changes</span>}
               </div>
               {savedMessage && <p className="meta">{savedMessage}</p>}
               <Editor
-                height="60vh"
+                height="50vh"
                 language={language}
                 value={fileContent}
                 onChange={(value) => {
-                  setFileContent(value ?? '')
+                  const content = value ?? ''
+                  setFileContent(content)
                   setDirty(true)
                   setSavedMessage(null)
+                  if (selectedRepo) {
+                    saveEditorDraft(editorDraftKey(selectedRepo.full_name, selectedBranch, activeFile.path), content)
+                  }
                 }}
+                onMount={handleEditorMount}
                 theme={theme === 'latte' ? 'vs' : 'vs-dark'}
                 options={{
-                  minimap: { enabled: false },
-                  fontSize: 13,
+                  minimap: { enabled: settings.minimap },
+                  fontSize: settings.fontSize,
+                  tabSize: settings.tabSize,
+                  wordWrap: settings.wordWrap ? 'on' : 'off',
+                  lineNumbers: settings.lineNumbers ? 'on' : 'off',
                   automaticLayout: true,
                 }}
               />
-              <div className="editor-actions glass">
-                <select
-                  aria-label="Язык"
-                  value={language}
-                  onChange={(event) => setLanguage(event.target.value)}
-                >
-                  {languageOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={saving || !dirty}
-                  onClick={() => void saveFile()}
-                >
-                  {saving ? 'Сохранение...' : 'Сохранить'}
-                </button>
+              <div className="editor-statusbar">
+                <span>
+                  Ln {cursorPosition.line}, Col {cursorPosition.column}
+                </span>
+                <span>{language}</span>
+                <span>Tab {settings.tabSize}</span>
+                <span>UTF-8</span>
+                {dirty && <span>Modified</span>}
+              </div>
+              <div className="editor-bottom glass">
+                {settings.quickTools && (
+                  <QuickTools items={visibleQuickTools} onInsert={insertText} onAction={runEditorAction} />
+                )}
+                <div className="editor-actions">
+                  <select
+                    aria-label="Язык"
+                    value={language}
+                    onChange={(event) => setLanguage(event.target.value)}
+                  >
+                    {languageOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={saving || !dirty}
+                    onClick={() => void saveFile()}
+                  >
+                    {saving ? 'Сохранение...' : 'Сохранить'}
+                  </button>
+                  {dirty && (
+                    <button type="button" className="text-button" disabled={saving} onClick={discardChanges}>
+                      Отменить
+                    </button>
+                  )}
+                </div>
               </div>
             </>
           ) : (
@@ -315,6 +513,13 @@ export default function EditorPage({
           )}
         </section>
       </div>
+
+      <EditorSettingsSheet
+        open={settingsOpen}
+        settings={settings}
+        onChange={updateSettings}
+        onClose={() => setSettingsOpen(false)}
+      />
     </div>
   )
 }

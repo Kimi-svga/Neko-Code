@@ -45,7 +45,7 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 
 - Radii: 6px buttons, 10px inner controls, 16px Bento tiles and floating layers.
 - Content: opaque surfaces with 1px borders.
-- Liquid glass: tab bar, editor action bar, command sheet.
+- Liquid glass: tab bar, editor bottom panel, command sheet, editor settings sheet.
 - Glass: translucent surface, backdrop blur 18px, saturate 140%, subtle border.
 - Motion: ≤200ms, ease-out.
 

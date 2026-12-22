@@ -36,11 +36,11 @@ We don't build an app for everyone. We build a tool for people who write code. E
 |---|---|
 | 🍱 **Bento Dashboard** | Real repositories, latest commit, PR/issues counts, quick actions. Add and remove modules freely. |
 | ⌨️ **Command Palette** | Bottom sheet with Git commands: `commit`, `push`, `pull`, `pr`, `branch`, `run`, `terminal`. |
-| 💻 **Code Editor** | Monaco Editor with repo/file/branch switching, many programming languages, file icons, and save via GitHub API. |
+| 💻 **Code Editor** | Monaco Editor with repo/file/branch switching, multi-tab editing, QuickTools, local draft recovery, editor settings, many programming languages, file icons, and save via GitHub API. |
 | 🌿 **Git Operations** | Commit history, file update commits to the selected branch. |
 | 🐙 **GitHub Integration** | GitHub OAuth, real user profile, repositories, PRs, issues. |
 | 🎨 **Themes** | Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
-| 🧊 **Liquid Glass** | Floating layers only: tab bar, editor action bar, command sheet. Content stays opaque with borders. |
+| 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor settings sheet. Content stays opaque with borders. |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
@@ -160,7 +160,7 @@ Geometry
 
 · Radii: 6px (buttons), 10px (inner), 16px (Bento tiles and floating layers)
 · Depth: 1px borders + surface contrast for content
-· Liquid glass: tab bar, editor action bar, command sheet
+· Liquid glass: tab bar, editor bottom panel, command sheet, editor settings sheet
 · Motion: ≤200ms, ease-out
 
 See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
