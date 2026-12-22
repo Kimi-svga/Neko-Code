@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐾 Neko Code
+# NekoDev
 
 **From developer to developer.**
 

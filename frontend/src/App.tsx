@@ -24,6 +24,7 @@ import {
   Search,
   Send,
   Star,
+  Terminal,
   User,
   Volume2,
   X,
@@ -295,8 +296,8 @@ function Dashboard({ onOpenProfile, data }: { onOpenProfile: () => void; data: G
     <div className="screen">
       <header className="topbar">
         <div className="brand">
-          <Cat size={24} />
-          <span>Neko Code</span>
+          <Terminal size={24} />
+          <span>NekoDev</span>
         </div>
         <div className="topbar-actions">
           <button
@@ -611,7 +612,7 @@ function Profile({
               </div>
               <div>
                 <h3>{author.author}</h3>
-                <p className="muted">Author · Neko Code</p>
+                <p className="muted">Author · NekoDev</p>
               </div>
             </div>
             <a
