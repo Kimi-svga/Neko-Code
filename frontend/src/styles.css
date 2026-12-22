@@ -1,0 +1,150 @@
+:root {
+  font-family: 'Geist', sans-serif;
+  color: #cdd6f4;
+  background: #1e1e2e;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --bg: #1e1e2e;
+  --surface-1: #181825;
+  --surface-2: #313244;
+  --surface-3: #45475a;
+  --accent: #cba6f7;
+  --text: #cdd6f4;
+  --muted: #a6adc8;
+  --success: #a6e3a1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  width: min(100%, 960px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow,
+.label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  min-height: 112px;
+  padding: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+  border-radius: 16px;
+}
+
+.value {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.tabbar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: min(calc(100% - 32px), 560px);
+  padding: 6px;
+  transform: translateX(-50%);
+  background: var(--surface-1);
+  border: 1px solid var(--surface-2);
+  border-radius: 16px;
+}
+
+.tab {
+  padding: 10px 8px;
+  color: var(--muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+  .app {
+    padding-top: 40px;
+  }
+
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
