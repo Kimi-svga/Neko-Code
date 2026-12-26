@@ -43,6 +43,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 🎨 **Themes** | Neko Midnight, Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
 | 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor sheets. Content stays opaque with stronger borders. |
 | 📱 **PWA** | Installable app shell, offline static caching, install button, and Apple touch icon. API and auth responses are never cached. |
+| 🔔 **Push MVP** | Repo-specific PR/issues notifications through GitHub webhooks, VAPID, and SQLite subscriptions. |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
@@ -177,6 +178,16 @@ See [DESIGN.md](DESIGN.md) for principles and mobile UX rules.
 - `/api/`, `/auth/`, and `/health` bypass the cache.
 - The install button appears when the browser supports `beforeinstallprompt`.
 - On iOS, use Safari → Share → Add to Home Screen.
+
+### Push notifications (MVP)
+
+- Enable push in **Profile → Push-уведомления** and choose a repository.
+- Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` in the backend environment.
+- Set `GITHUB_WEBHOOK_SECRET` and configure a GitHub webhook with URL `/api/webhooks/github`, content type `application/json`, and events `pull_request` and `issues`.
+- Subscriptions are stored in SQLite at `PUSH_DB_PATH` (default `/tmp/neko-push.db`).
+- SQLite is suitable for a single-instance MVP. Use a persistent volume or replace the store before running multiple backend instances.
+- The SQLite file contains subscription credentials; restrict filesystem access to `PUSH_DB_PATH`.
+- The browser stores the push subscription; localStorage keeps only the selected repository preference.
 
 ---
 

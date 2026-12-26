@@ -34,6 +34,7 @@ import {
 
 import { CommandPalette } from './components/CommandPalette'
 import { PwaInstallButton } from './components/PwaInstallButton'
+import { PushSettings } from './components/PushSettings'
 import { GitHubIcon, GitHubLoginButton } from './components/github'
 import { ErrorCard, LoginPanel, StatusCard } from './components/States'
 import type { GitHubCommit } from './lib/api'
@@ -365,7 +366,7 @@ function Profile({
   data: GitHubData
 }) {
   const [soundsEnabled, setSoundsEnabled] = useState(false)
-  const { auth, githubUser, repos, loading, error, refresh, logout } = data
+  const { auth, githubUser, repos, selectedRepo, loading, error, refresh, logout } = data
 
   if (loading && !auth) {
     return (
@@ -577,6 +578,8 @@ function Profile({
             <ChevronDown size={16} />
           </span>
         </label>
+
+        <PushSettings repos={repos} selectedRepo={selectedRepo} />
 
         <div className="setting-row">
           <span className="setting-label">

@@ -83,3 +83,6 @@ Selected theme is stored in `localStorage` under `neko-theme`.
 - Offline fallback covers the app shell and public static assets, not authenticated data.
 - `/api/`, `/auth/`, and `/health` always bypass the service worker cache.
 - Install UI uses the browser's `beforeinstallprompt`; iOS users install through Safari's Share menu.
+- Push MVP supports repo-specific PR/issues notifications through a signed GitHub webhook.
+- Push subscriptions use SQLite; browser PushManager stores the subscription and localStorage keeps only the repo preference.
+- VAPID keys and the webhook secret are environment-only values; private keys are never returned by the API.

@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from starlette.middleware.sessions import SessionMiddleware
 from app.config import settings
-from app.routers import auth, github
+from app.routers import auth, github, push
 
 app = FastAPI(title="Neko Code API", version="0.1.0")
 
@@ -28,6 +28,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(github.router)
+app.include_router(push.router)
 
 
 @app.get("/health")

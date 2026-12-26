@@ -15,6 +15,16 @@ class Settings(BaseSettings):
     telegram_url: str = "https://t.me/P4Devl"
     author_name: str = "Kimi-svga"
 
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = ""
+    github_webhook_secret: str = ""
+    push_db_path: str = "/tmp/neko-push.db"
+
+    @property
+    def push_enabled(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key)
+
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]

@@ -92,3 +92,36 @@ self.addEventListener('fetch', (event) => {
     )
   }
 })
+
+self.addEventListener('push', (event) => {
+  const raw = event.data ? event.data.text() : ''
+  let payload = {}
+  try {
+    payload = JSON.parse(raw)
+  } catch {
+    payload = { body: raw }
+  }
+
+  const title = payload.title || 'NekoDev'
+  const options = {
+    body: payload.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url: payload.url || '/' },
+  }
+  event.waitUntil(self.registration.showNotification(title, options))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetUrl = event.notification.data?.url || '/'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      const existing = clientList[0]
+      if (existing && targetUrl.startsWith(self.location.origin)) {
+        return existing.navigate(targetUrl).then(() => existing.focus())
+      }
+      return self.clients.openWindow(targetUrl)
+    }),
+  )
+})
