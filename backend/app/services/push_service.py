@@ -2,9 +2,17 @@ import asyncio
 import json
 from typing import Any
 
+from py_vapid import Vapid02
 from pywebpush import WebPushException, webpush
 
 from app.config import settings
+
+
+def load_vapid_private_key() -> Vapid02:
+    value = settings.vapid_private_key
+    if '-----BEGIN' in value:
+        return Vapid02.from_pem(value.encode())
+    return Vapid02.from_string(value)
 
 
 async def send_push(subscription: dict[str, Any], payload: dict[str, Any]) -> bool:
@@ -23,7 +31,7 @@ async def send_push(subscription: dict[str, Any], payload: dict[str, Any]) -> bo
             webpush,
             subscription_info=subscription_info,
             data=json.dumps(payload),
-            vapid_private_key=settings.vapid_private_key,
+            vapid_private_key=load_vapid_private_key(),
             vapid_claims={'sub': settings.vapid_subject or settings.app_url},
         )
         return True

@@ -4,10 +4,12 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from py_vapid import Vapid02
 
 from app.config import settings
 from app.main import app
 from app.routers.push import get_push_store
+from app.services.push_service import load_vapid_private_key
 from app.services.push_store import PushStore
 
 
@@ -126,3 +128,15 @@ def test_github_webhook_signature_and_delivery(push_client, monkeypatch):
     )
     assert rejected.status_code == 401
     assert len(calls) == 1
+
+
+def test_vapid_pem_loading(monkeypatch):
+    vapid = Vapid02()
+    vapid.generate_keys()
+    monkeypatch.setattr(settings, 'vapid_private_key', vapid.private_pem().decode())
+
+    loaded = load_vapid_private_key()
+
+    assert isinstance(loaded, Vapid02)
+    assert loaded.public_key.public_numbers().x == vapid.public_key.public_numbers().x
+    assert loaded.public_key.public_numbers().y == vapid.public_key.public_numbers().y
