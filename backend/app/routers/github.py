@@ -23,10 +23,19 @@ class PullRequestCreateRequest(BaseModel):
     body: str | None = None
 
 
+class BranchCreateRequest(BaseModel):
+    branch: str
+    base: str
+
+
 async def get_github_client(request: Request) -> AsyncIterator[GitHubClient]:
-    token = request.session.get("token")
+    authorization = request.headers.get('authorization', '')
+    if authorization.lower().startswith('bearer '):
+        token = authorization.split(' ', 1)[1].strip()
+    else:
+        token = request.session.get('token')
     if not token:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+        raise HTTPException(status_code=401, detail='Not authenticated')
 
     client = GitHubClient(token)
     try:
@@ -109,6 +118,16 @@ async def get_repo_branches(
     client: GitHubClient = Depends(get_github_client),
 ):
     return await client.get_repo_branches(owner, repo)
+
+
+@router.post("/repos/{owner}/{repo}/branches")
+async def create_repo_branch(
+    owner: str,
+    repo: str,
+    payload: BranchCreateRequest,
+    client: GitHubClient = Depends(get_github_client),
+):
+    return await client.create_branch(owner, repo, payload.branch, payload.base)
 
 
 @router.get("/repos/{owner}/{repo}/tree")

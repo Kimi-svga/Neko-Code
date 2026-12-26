@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.NekoDev" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#8BE9C0</item>
+        <item name="colorPrimaryDark">#0B0F14</item>
+        <item name="colorAccent">#8BE9C0</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#0B0F14</item>
+        <item name="android:navigationBarColor">#0B0F14</item>
+    </style>
+</resources>
