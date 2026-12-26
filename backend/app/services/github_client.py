@@ -83,6 +83,19 @@ class GitHubClient:
         r.raise_for_status()
         return r.json()
 
+    async def create_branch(self, owner: str, repo: str, branch: str, base: str) -> dict[str, Any]:
+        base_response = await self._client.get(
+            f"/repos/{owner}/{repo}/branches/{quote(base, safe='')}"
+        )
+        base_response.raise_for_status()
+        base_sha = base_response.json()["commit"]["sha"]
+        r = await self._client.post(
+            f"/repos/{owner}/{repo}/git/refs",
+            json={"ref": f"refs/heads/{branch}", "sha": base_sha},
+        )
+        r.raise_for_status()
+        return r.json()
+
     async def get_file_content(self, owner: str, repo: str, path: str, ref: str) -> dict[str, Any]:
         r = await self._client.get(
             f"/repos/{owner}/{repo}/contents/{quote(path, safe='/')}",

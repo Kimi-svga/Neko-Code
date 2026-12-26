@@ -43,6 +43,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | 🎨 **Themes** | Neko Midnight, Catppuccin Mocha/Latte, Tokyo Night, Nord, Gruvbox, One Dark, Dracula, Monokai. |
 | 🧊 **Liquid Glass** | Floating layers only: tab bar, editor bottom panel, command sheet, editor sheets. Content stays opaque with stronger borders. |
 | 📱 **PWA** | Installable app shell, offline static caching, install button, and Apple touch icon. API and auth responses are never cached. |
+| 🤖 **Android APK** | Native Kotlin app with GitHub device login, repositories, branches, files, code editing, commits, and PR creation. See [android/README.md](android/README.md). |
 | 🐱 **Cat Mascot** | Brand mark and fallbacks. Otherwise — a clean interface. |
 
 ---
@@ -52,6 +53,7 @@ We don't build an app for everyone. We build a tool for people who write code. E
 | Layer | Technology |
 |---|---|
 | **Frontend** | React + Vite + TypeScript |
+| **Android** | Kotlin, AndroidX, OkHttp |
 | **Styling** | CSS variables, 9 developer themes, liquid glass |
 | **Editor** | Monaco Editor |
 | **Icons** | Lucide + GitHub mark |
@@ -115,6 +117,7 @@ docker run -p 10000:8000 neko-code
 
 ```
 neko-code/
+├── android/                # Native Kotlin Android APK
 ├── frontend/               # React + Vite + TypeScript
 │   ├── src/
 │   │   ├── components/     # Dashboard, EditorPage, CommandPalette, States
